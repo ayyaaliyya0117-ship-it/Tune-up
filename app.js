@@ -161,8 +161,11 @@
   // Navbar mobile dropdown + tombol kembali ke Admin jika sedang login
   const navToggle = document.getElementById('navToggle'), navLinks = document.getElementById('navLinks');
   const sb = window.getSupabase();
-  if (sb) {
-    sb.auth.getSession().then(({ data: { session } }) => {
+  async function syncAdminNav() {
+    navLinks.querySelectorAll('.nav-admin').forEach(el => el.remove());
+    if (!sb) return;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
       if (session) {
         const a = document.createElement('a');
         a.href = 'admin.html';
@@ -170,8 +173,10 @@
         a.textContent = '← ADMIN';
         navLinks.appendChild(a);
       }
-    }).catch(() => {});
+    } catch (_) {}
   }
+  syncAdminNav();
+  window.addEventListener('pageshow', syncAdminNav);
   navToggle.addEventListener('click', () => {
     const open = navLinks.classList.toggle('open');
     navToggle.classList.toggle('open', open);

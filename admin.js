@@ -442,7 +442,13 @@
       }
     }));
     document.getElementById('btnLogout')?.addEventListener('click', async () => {
-      await sb.auth.signOut(); state.user = null; state.profile = null; state.perms = []; setMsg(); render();
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+      try {
+        Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-') && k.includes('auth-token')) localStorage.removeItem(k); });
+        Object.keys(sessionStorage).forEach(k => { if (k.startsWith('sb-') && k.includes('auth-token')) sessionStorage.removeItem(k); });
+      } catch (_) {}
+      state.user = null; state.profile = null; state.perms = []; state.tab = ''; setMsg();
+      window.location.replace('admin.html');
     });
     document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
       state.tab = b.dataset.tab; setMsg(); render();
@@ -659,6 +665,22 @@
     if (!state.user || !state.profile) renderLogin();
     else await renderDashboard();
   }
+
+  if (sb) {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        state.user = null; state.profile = null; state.perms = []; state.tab = '';
+        renderLogin();
+      }
+    });
+  }
+
+  window.addEventListener('pageshow', async e => {
+    if (e.persisted) {
+      await loadSession();
+      await render();
+    }
+  });
 
   await loadSession();
   await render();
