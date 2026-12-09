@@ -55,7 +55,8 @@
       return;
     }
     state.profile = prof;
-    state.perms = Array.isArray(prof.roles?.permissions) ? prof.roles.permissions : [];
+    // 1 role tunggal: Admin memiliki akses penuh ke semua fitur
+    state.perms = Object.keys(ALL_PERMS);
   }
 
   function renderLogin() {
@@ -91,13 +92,14 @@
 
   async function renderDashboard() {
     const tabs = [];
-    if (hasPerm('hero') || hasPerm('filosofi')) tabs.push(['konten', '🎨 Hero & Filosofi']);
-    if (hasPerm('story')) tabs.push(['story', '📖 Story Squad']);
+    if (hasPerm('hero') || hasPerm('filosofi')) tabs.push(['konten', '🎨 Logo & Filosofi']);
+    if (hasPerm('story')) tabs.push(['story', '📖 Story Tune Up']);
     if (hasPerm('pdn')) tabs.push(['pdn', '🎼 PDN']);
-    if (hasPerm('fown')) tabs.push(['fown', '👑 Jajaran FOWN']);
+    if (hasPerm('fown')) tabs.push(['fown', '👑 FOWN']);
     if (hasPerm('divisi')) tabs.push(['divisi', '🎷 Divisi & Anggota']);
+    if (hasPerm('divisi') || hasPerm('hero')) tabs.push(['pendaftaran', '📝 Pendaftaran & Base']);
     if (hasPerm('updates') || hasPerm('story')) tabs.push(['updates', '📢 Update Bulanan']);
-    if (hasPerm('users')) tabs.push(['users', '🔐 Users & Role']);
+    if (hasPerm('users')) tabs.push(['users', '👥 Kelola Admin']);
     if (!tabs.some(t => t[0] === state.tab)) state.tab = tabs[0]?.[0] || '';
 
     const data = await window.fetchSiteData();
@@ -115,10 +117,40 @@
             </div>
             <label>Tagline Hero</label><input type="text" name="tagline" value="${esc(st.tagline)}">
             <div class="grid2">
-              <div><label>Link Grup Telegram (Tombol RHYTHM)</label><input type="text" name="telegram_group_url" value="${esc(st.telegram_group_url)}"></div>
+              <div><label>Link Grup Telegram</label><input type="text" name="telegram_group_url" value="${esc(st.telegram_group_url)}"></div>
               <div><label>Link Channel Telegram (Bubble Kanan Bawah)</label><input type="text" name="telegram_channel_url" value="${esc(st.telegram_channel_url)}"></div>
             </div>
             <div class="actions"><button type="submit">Simpan Hero</button></div>
+          </form></div>`;
+        const chColors = [['ch-blue', 'Baby Blue'], ['ch-pink', 'Soft Pink'], ['ch-lav', 'Lavender'], ['ch-mint', 'Mint'], ['ch-yellow', 'Butter Yellow']];
+        bodyHtml += `<div class="card"><h2>📡 Kelola Tombol Channel (Atas Footer)</h2>
+          ${(data.channels || []).map(c => `<div class="item-row"><form class="fChannel" data-id="${c.id}">
+            <div class="grid3">
+              <div><label>Ikon / Emoji</label><input type="text" name="icon" value="${esc(c.icon)}" placeholder="📢"></div>
+              <div><label>Nama Channel</label><input type="text" name="name" value="${esc(c.name)}" required></div>
+              <div><label>Warna Tombol</label><select name="color_class">${chColors.map(([v, l]) => `<option value="${v}" ${c.color_class === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid2">
+              <div><label>Link Channel</label><input type="text" name="url" value="${esc(c.url)}" placeholder="https://t.me/..." required></div>
+              <div><label>Urutan</label><input type="number" name="sort_order" value="${c.sort_order}"></div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn-sm">Simpan</button>
+              <button type="button" class="btn-sm btn-pink btnDel" data-tbl="channels" data-id="${c.id}">Hapus</button>
+            </div>
+          </form></div>`).join('')}
+          <h3>➕ Tambah Channel Baru</h3>
+          <form class="item-row fChannel" data-id="0">
+            <div class="grid3">
+              <div><label>Ikon / Emoji</label><input type="text" name="icon" value="📢" placeholder="📢"></div>
+              <div><label>Nama Channel</label><input type="text" name="name" placeholder="CH OFC / MENFESS / dll" required></div>
+              <div><label>Warna Tombol</label><select name="color_class">${chColors.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid2">
+              <div><label>Link Channel</label><input type="text" name="url" placeholder="https://t.me/..." required></div>
+              <div><label>Urutan</label><input type="number" name="sort_order" value="${(data.channels || []).length + 1}"></div>
+            </div>
+            <div class="actions"><button type="submit" class="btn-mint">➕ Tambah Channel</button></div>
           </form></div>`;
       }
       if (hasPerm('filosofi')) {
@@ -247,10 +279,17 @@
           <h2>${esc(d.icon)} ${esc(d.title)} (${esc(d.code)})</h2>
           <form class="item-row fDiv" data-id="${d.id}">
             <input type="hidden" name="lead_photo" value="${esc(d.lead_photo)}">
+            <input type="hidden" name="logo_path" value="${esc(d.logo_path || '')}">
             <div class="grid3">
               <div><label>Nama Lead Divisi</label><input type="text" name="lead_name" value="${esc(d.lead_name)}" required></div>
               ${statusField(d.lead_status, 'Status Lead')}
-              <div><label>Ganti Foto Lead (Opsional)</label><input type="file" name="lead_photo_file" accept="image/*"></div>
+              <div><label>Ganti Foto Lead (Halaman Anggota)</label><input type="file" name="lead_photo_file" accept="image/*"></div>
+            </div>
+            <div class="grid2">
+              <div><label>Upload Logo Divisi (Halaman Utama)</label><input type="file" name="logo_file" accept="image/*"></div>
+              <div style="display:flex;align-items:end;gap:8px;padding-bottom:4px">
+                ${d.logo_path ? `<img class="thumb" src="${esc(d.logo_path)}" onerror="this.style.display='none'"><button type="button" class="btn-sm btn-pink btnDelPhoto" data-tbl="divisions" data-col="logo_path" data-id="${d.id}" data-url="${esc(d.logo_path)}">🗑️ Hapus Logo</button>` : '<span style="font-size:.78rem;opacity:.65">Logo divisi pakai ikon bawaan</span>'}
+              </div>
             </div>
             <label>Deskripsi Divisi</label><textarea name="description">${esc(d.description)}</textarea>
             <div class="grid2">
@@ -302,6 +341,70 @@
           </form>
         </div>`;
       });
+    } else if (state.tab === 'pendaftaran') {
+      const st = data.settings;
+      const bases = data.bases || [];
+      const nextNum = bases.length + 1;
+      bodyHtml = `<div class="card">
+        <div class="flex-bar"><h2 style="margin:0">📝 Deskripsi Halaman Pendaftaran</h2><a class="btn btn-sm btn-mint" href="index.html#daftar">Lihat Bagian Daftar</a></div>
+        <form id="fRegDesc">
+          <label>Deskripsi Pendaftaran Admin Divisi</label>
+          <textarea name="admin_reg_desc">${esc(st.admin_reg_desc || '')}</textarea>
+          <label>Deskripsi Umum Pendaftaran Member</label>
+          <textarea name="member_reg_desc">${esc(st.member_reg_desc || '')}</textarea>
+          <div class="actions"><button type="submit">Simpan Deskripsi Pendaftaran</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>🎛️ Kontrol Cepat Status Pendaftaran</h2>
+        <div class="actions">
+          <button type="button" class="btn-sm btn-mint btnBulkReg" data-mode="open_divs">✅ Buka Semua Admin Divisi</button>
+          <button type="button" class="btn-sm btn-pink btnBulkReg" data-mode="close_divs">🚫 Tutup Semua Admin Divisi</button>
+          <button type="button" class="btn-sm btn-mint btnBulkReg" data-mode="open_bases">🎵 Buka Semua Base</button>
+          <button type="button" class="btn-sm btn-pink btnBulkReg" data-mode="close_bases">🚫 Tutup Semua Base</button>
+          <button type="button" class="btn-sm btnBulkReg" data-mode="open_all">✅ Buka Semua</button>
+          <button type="button" class="btn-sm btn-pink btnBulkReg" data-mode="close_all">🔒 Tutup Semua</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🏠 Daftar Base Member (RHYTHM = Base 1, dst.)</h2>
+        ${bases.map(b => `<div class="item-row"><form class="fBase" data-id="${b.id}">
+          <div class="grid3">
+            <div><label>Label Base</label><input type="text" name="base_label" value="${esc(b.base_label)}" placeholder="Base 1" required></div>
+            <div><label>Nama Base</label><input type="text" name="name" value="${esc(b.name)}" placeholder="RHYTHM" required></div>
+            <div><label>Urutan</label><input type="number" name="sort_order" value="${b.sort_order}"></div>
+          </div>
+          <label>Deskripsi Base</label><textarea name="description">${esc(b.description)}</textarea>
+          <div class="grid2">
+            <div><label>Status Pendaftaran</label><select name="reg_open">
+              <option value="1" ${b.reg_open ? 'selected' : ''}>✅ Buka (Tampilkan Tombol Daftar)</option>
+              <option value="0" ${!b.reg_open ? 'selected' : ''}>🚫 Tutup (Dismiss Tombol Daftar)</option>
+            </select></div>
+            <div><label>Link Form / Telegram Pendaftaran Base</label><input type="text" name="reg_url" value="${esc(b.reg_url)}" placeholder="https://t.me/..."></div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-sm">Simpan Base</button>
+            <button type="button" class="btn-sm btn-pink btnDel" data-tbl="bases" data-id="${b.id}">Hapus Base</button>
+          </div>
+        </form></div>`).join('')}
+        <h3>➕ Tambah Base Baru</h3>
+        <form id="fAddBase" class="item-row">
+          <div class="grid3">
+            <div><label>Label Base</label><input type="text" name="base_label" value="Base ${nextNum}" required></div>
+            <div><label>Nama Base Baru</label><input type="text" name="name" placeholder="Contoh: MELODY / HARMONY" required></div>
+            <div><label>Urutan</label><input type="number" name="sort_order" value="${nextNum}"></div>
+          </div>
+          <label>Deskripsi Base</label><textarea name="description" placeholder="Deskripsi singkat untuk base baru..."></textarea>
+          <div class="grid2">
+            <div><label>Status Pendaftaran</label><select name="reg_open">
+              <option value="1">✅ Buka (Tampilkan Tombol Daftar)</option>
+              <option value="0">🚫 Tutup (Dismiss Tombol Daftar)</option>
+            </select></div>
+            <div><label>Link Form / Telegram Pendaftaran Base</label><input type="text" name="reg_url" placeholder="https://t.me/..."></div>
+          </div>
+          <div class="actions"><button type="submit" class="btn-mint">➕ Tambah Base</button></div>
+        </form>
+      </div>`;
     } else if (state.tab === 'updates') {
       const cats = ['Event', 'Konten', 'Trend', 'Info'];
       bodyHtml = `<div class="card"><h2>📢 Kelola Update Bulanan</h2>
@@ -319,7 +422,8 @@
             <div><label>Upload Foto / Poster</label><input type="file" name="photo_file" accept="image/*"></div>
           </div>
           <div class="actions">
-            ${u.photo_path ? `<img class="thumb" src="${esc(u.photo_path)}" onerror="this.style.display='none'"><button type="button" class="btn-sm btn-pink btnDelPhoto" data-tbl="updates" data-col="photo_path" data-id="${u.id}" data-url="${esc(u.photo_path)}">🗑️ Hapus Foto</button>` : ''}
+            ${u.photo_path ? `<img class="thumb" src="${esc(u.photo_path)}" onerror="this.style.display='none'">` : ''}
+            <button type="button" class="btn-sm btn-pink btnDelPhoto" data-tbl="updates" data-col="photo_path" data-id="${u.id}" data-url="${esc(u.photo_path || '')}" ${u.photo_path ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'}>🗑️ Hapus Foto</button>
             <button type="submit" class="btn-sm">Simpan</button>
             <button type="button" class="btn-sm btn-pink btnDel" data-tbl="updates" data-id="${u.id}">Hapus</button>
           </div>
@@ -344,48 +448,54 @@
         sb.from('roles').select('*').order('id'),
         sb.from('admin_profiles').select('*, roles(label)').order('created_at'),
       ]);
-      bodyHtml = `<div class="card"><h2>🔐 Pengaturan Role &amp; Hak Akses</h2>
-        ${(roles || []).map(r => `<form class="item-row fRole" data-id="${r.id}">
-          <label>Nama Role (${esc(r.name)})</label><input type="text" name="label" value="${esc(r.label)}" required>
-          <label>Izin Akses:</label>
-          <div class="perms-grid">${Object.entries(ALL_PERMS).map(([pk, pl]) =>
-            `<label><input type="checkbox" name="perms" value="${pk}" ${(r.permissions || []).includes(pk) ? 'checked' : ''}> ${esc(pl)}</label>`).join('')}
-          </div>
-          <button type="submit" class="btn-sm">Simpan Hak Akses</button>
-        </form>`).join('')}</div>
-        <div class="card"><h2>👥 Daftar User Admin</h2>
+      const defaultRoleId = roles?.[0]?.id || state.profile.role_id;
+      bodyHtml = `<div class="card"><h2>👥 Daftar Admin (Full Akses)</h2>
         ${(profs || []).map(u => `<div class="item-row"><form class="grid-user fEditProf" data-id="${esc(u.id)}">
+          <input type="hidden" name="role_id" value="${defaultRoleId}">
           <div><label>Email</label><input type="email" value="${esc(u.email)}" disabled></div>
           <div><label>Nama Tampilan</label><input type="text" name="display_name" value="${esc(u.display_name)}" required></div>
-          <div><label>Role</label><select name="role_id">${(roles || []).map(r => `<option value="${r.id}" ${Number(u.role_id) === Number(r.id) ? 'selected' : ''}>${esc(r.label)}</option>`).join('')}</select></div>
-          <div><label>Password Baru (via Netlify)</label><input type="password" name="password" placeholder="Opsional"></div>
+          <div><label>Role</label><input type="text" value="Admin" disabled></div>
+          <div><label>Password Baru (Opsional)</label><input type="password" name="password" placeholder="Opsional"></div>
           <div style="display:flex;gap:6px"><button type="submit" class="btn-sm">Simpan</button>${u.id !== state.user.id ? `<button type="button" class="btn-sm btn-pink btnDelUser" data-id="${esc(u.id)}">Hapus</button>` : ''}</div>
         </form></div>`).join('')}
-        <h3>➕ Tambah User Admin Baru (via Netlify Function)</h3>
+        <h3>➕ Tambah Admin Baru</h3>
         <form id="fAddUser" class="item-row grid-user">
+          <input type="hidden" name="role_id" value="${defaultRoleId}">
           <div><label>Email</label><input type="email" name="email" required></div>
           <div><label>Nama Tampilan</label><input type="text" name="display_name" required></div>
-          <div><label>Role</label><select name="role_id">${(roles || []).map(r => `<option value="${r.id}">${esc(r.label)}</option>`).join('')}</select></div>
+          <div><label>Role</label><input type="text" value="Admin" disabled></div>
           <div><label>Password</label><input type="password" name="password" required minlength="6"></div>
-          <button type="submit" class="btn-mint">Tambah User</button>
+          <button type="submit" class="btn-mint">Tambah Admin</button>
         </form></div>`;
     }
 
     root.innerHTML = `
       <div class="topbar">
-        <b>🎵 TUNE UP · ADMIN PANEL</b>
-        <span class="badge-role">${esc(state.profile.display_name)} · ${esc(state.profile.roles?.label || '')}</span>
-        <a class="tbtn" href="index.html">Lihat Website</a>
-        <button class="tbtn" id="btnLogout">Keluar</button>
+        <a class="top-brand" href="index.html">
+          <img src="logo-nav.png" alt="Tune Up">
+          <span>ADMIN</span>
+        </a>
+        <button class="top-toggle" id="topToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div class="top-menu" id="topMenu">
+          <span class="badge-role">${esc(state.profile.display_name)} · Admin</span>
+          <a class="tbtn" href="index.html">Lihat Website</a>
+          <button class="tbtn" id="btnLogout">Keluar</button>
+        </div>
       </div>
       <div class="wrap">
         ${state.flash ? `<div class="alert ok">${esc(state.flash)}</div>` : ''}
         ${state.err ? `<div class="alert bad">${esc(state.err)}</div>` : ''}
-        <div class="tabs">${tabs.map(([k, l]) => `<button class="${state.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
-        ${bodyHtml}
+        <div class="tabs-bar">
+          <button type="button" class="tab-nav" id="tabPrev" aria-label="Geser kiri">‹</button>
+          <div class="tabs" id="adminTabs">${tabs.map(([k, l]) => `<button class="${state.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+          <button type="button" class="tab-nav" id="tabNext" aria-label="Geser kanan">›</button>
+        </div>
+        <div class="tab-panel">${bodyHtml}</div>
       </div>`;
 
     bindEvents();
+    const activeTab = document.querySelector('#adminTabs button.on');
+    if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }
 
   async function upsertSettings(obj) {
@@ -434,6 +544,16 @@
   }
 
   function bindEvents() {
+    const topToggle = document.getElementById('topToggle'), topMenu = document.getElementById('topMenu');
+    topToggle?.addEventListener('click', () => {
+      const open = topMenu.classList.toggle('open');
+      topToggle.classList.toggle('open', open);
+      topToggle.setAttribute('aria-expanded', String(open));
+    });
+    const adminTabs = document.getElementById('adminTabs');
+    document.getElementById('tabPrev')?.addEventListener('click', () => adminTabs?.scrollBy({ left: -200, behavior: 'smooth' }));
+    document.getElementById('tabNext')?.addEventListener('click', () => adminTabs?.scrollBy({ left: 200, behavior: 'smooth' }));
+
     document.querySelectorAll('.st-sel').forEach(sel => sel.addEventListener('change', () => {
       const cust = sel.closest('.st-wrap')?.querySelector('.st-cust');
       if (cust) {
@@ -467,6 +587,19 @@
         await upsertSettings(obj);
       }, 'Pengaturan Hero & Logo berhasil disimpan.');
     });
+
+    document.querySelectorAll('.fChannel').forEach(f => f.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = Number(f.dataset.id), fd = new FormData(f);
+      const row = {
+        icon: fd.get('icon') || '📢', name: fd.get('name'), url: fd.get('url'),
+        color_class: fd.get('color_class') || 'ch-blue', sort_order: Number(fd.get('sort_order') || 1),
+      };
+      runAction(async () => {
+        const { error } = id ? await sb.from('channels').update(row).eq('id', id) : await sb.from('channels').insert(row);
+        if (error) throw error;
+      }, 'Data Channel berhasil disimpan.');
+    }));
 
     document.getElementById('fFilosofi')?.addEventListener('submit', e => {
       e.preventDefault();
@@ -533,10 +666,45 @@
       runAction(async () => {
         if (m === 'open_divs' || m === 'open_all') await sb.from('divisions').update({ reg_open: true }).gt('id', 0);
         if (m === 'close_divs' || m === 'close_all') await sb.from('divisions').update({ reg_open: false }).gt('id', 0);
+        if (m === 'open_bases' || m === 'open_all') await sb.from('bases').update({ reg_open: true }).gt('id', 0);
+        if (m === 'close_bases' || m === 'close_all') await sb.from('bases').update({ reg_open: false }).gt('id', 0);
         if (m === 'open_member' || m === 'open_all') await upsertSettings({ member_reg_status: 'open' });
         if (m === 'close_member' || m === 'close_all') await upsertSettings({ member_reg_status: 'closed' });
       }, 'Status pendaftaran diperbarui.');
     }));
+
+    document.getElementById('fRegDesc')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      runAction(() => upsertSettings({
+        admin_reg_desc: fd.get('admin_reg_desc'),
+        member_reg_desc: fd.get('member_reg_desc'),
+      }), 'Deskripsi halaman pendaftaran disimpan.');
+    });
+
+    document.querySelectorAll('.fBase').forEach(f => f.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = Number(f.dataset.id), fd = new FormData(f);
+      runAction(async () => {
+        const { error } = await sb.from('bases').update({
+          base_label: fd.get('base_label'), name: fd.get('name'), description: fd.get('description'),
+          reg_open: fd.get('reg_open') === '1', reg_url: fd.get('reg_url'), sort_order: Number(fd.get('sort_order') || 1),
+        }).eq('id', id);
+        if (error) throw error;
+      }, 'Data Base berhasil disimpan.');
+    }));
+
+    document.getElementById('fAddBase')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      runAction(async () => {
+        const { error } = await sb.from('bases').insert({
+          base_label: fd.get('base_label'), name: fd.get('name'), description: fd.get('description'),
+          reg_open: fd.get('reg_open') === '1', reg_url: fd.get('reg_url'), sort_order: Number(fd.get('sort_order') || 2),
+        });
+        if (error) throw error;
+      }, 'Base baru berhasil ditambahkan!');
+    });
 
     document.querySelectorAll('.fDiv').forEach(f => f.addEventListener('submit', e => {
       e.preventDefault();
@@ -545,8 +713,11 @@
         let photo = fd.get('lead_photo');
         const file = fd.get('lead_photo_file');
         if (file && file.size > 0) photo = await window.uploadPhotoToSupabase(file, 'divlead_' + id);
+        let logo = fd.get('logo_path') || '';
+        const lfile = fd.get('logo_file');
+        if (lfile && lfile.size > 0) logo = await window.uploadPhotoToSupabase(lfile, 'divlogo_' + id);
         const { error } = await sb.from('divisions').update({
-          lead_name: fd.get('lead_name'), lead_status: readStatus(f), description: fd.get('description'), lead_photo: photo,
+          lead_name: fd.get('lead_name'), lead_status: readStatus(f), description: fd.get('description'), lead_photo: photo, logo_path: logo,
           reg_open: fd.get('reg_open') === '1', reg_url: fd.get('reg_url'),
         }).eq('id', id);
         if (error) throw error;
@@ -603,13 +774,15 @@
 
     async function callManageUser(payload) {
       const { data: { session } } = await sb.auth.getSession();
-      const res = await fetch('/.netlify/functions/manage-user', {
+      const opts = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
         body: JSON.stringify(payload),
-      });
+      };
+      let res = await fetch('/api/manage-user', opts);
+      if (res.status === 404) res = await fetch('/.netlify/functions/manage-user', opts);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || 'Gagal menghubungi Netlify Function (pastikan berjalan di Netlify & SUPABASE_SERVICE_ROLE_KEY sudah diset).');
+      if (!res.ok) throw new Error(json.error || 'Gagal menghubungi Serverless Function (pastikan SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY sudah diset di Vercel/Netlify).');
       return json;
     }
 

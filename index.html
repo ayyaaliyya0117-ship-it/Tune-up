@@ -1350,6 +1350,141 @@
             filter: grayscale(40%);
             opacity: .78;
         }
+        .logo-col .chips span {
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+            border: 2px solid transparent;
+        }
+        .logo-col .chips span:hover,
+        .logo-col .chips span.active {
+            transform: translateY(-2px) scale(1.06);
+            box-shadow: 0 6px 16px #7c97c444;
+            border-color: #fff;
+        }
+        .color-info {
+            display: none;
+            margin: 14px auto 0;
+            max-width: 420px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: #ffffffd6;
+            box-shadow: 0 8px 24px #9bb5de33;
+            font-size: .84rem;
+            line-height: 1.55;
+            text-align: left;
+            border-left: 5px solid var(--blue);
+            animation: fadeIn .25s ease;
+        }
+        .color-info.show { display: block }
+        .color-info b { display: block; margin-bottom: 2px; font-size: .88rem }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px) } }
+        .daftar-cta {
+            background: linear-gradient(135deg, #ffffffd8, #eef6ffd8 50%, #fff0f7d8);
+            border-radius: 28px;
+            padding: 36px 26px;
+            text-align: center;
+            box-shadow: 0 14px 36px #9bb5de44;
+            border: 2px solid #ffffffcc;
+        }
+        .daftar-cta p {
+            max-width: 560px;
+            margin: 8px auto 20px;
+            opacity: .85;
+            font-size: .95rem;
+        }
+        .base-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+        }
+        .base-card {
+            background: #ffffffdc;
+            border: 1.5px solid #f7d8e6;
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 6px 20px #e6b8cc33;
+        }
+        .base-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .base-pill { display: inline-flex; align-items: center; gap: 8px }
+        .base-num {
+            font-size: .7rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+            padding: 3px 10px;
+            border-radius: 99px;
+            background: var(--yellow);
+            color: #6d5616;
+            text-transform: uppercase;
+        }
+        .base-name { font-size: 1.12rem; font-weight: 800; letter-spacing: .16em; color: var(--ink) }
+        .base-desc { font-size: .88rem; opacity: .88; margin-bottom: 14px; line-height: 1.6 }
+        .ch-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 20px 18px;
+        }
+        .ch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: 99px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: .82rem;
+            letter-spacing: .08em;
+            color: var(--ink);
+            background: var(--blue);
+            box-shadow: 0 6px 18px #9bb5de44;
+            border: 2px solid #ffffffcc;
+            transition: .25s;
+        }
+        .ch-btn.ch-pink { background: var(--pink) }
+        .ch-btn.ch-lav { background: var(--lav) }
+        .ch-btn.ch-mint { background: var(--mint) }
+        .ch-btn.ch-yellow { background: var(--yellow) }
+        .ch-btn:hover { transform: translateY(-3px) scale(1.04) }
+        footer { margin-top: 8px }
+        .tl {
+            padding-left: 24px;
+            border-left-width: 2.5px;
+        }
+        .step::before {
+            width: 24px;
+            height: 24px;
+            font-size: .78rem;
+            left: -37.5px;
+            top: 22px;
+            box-shadow: 0 0 0 3px #fff;
+        }
+        @media(max-width:700px) {
+            .tl { padding-left: 18px }
+            .step::before { left: -31.5px }
+        }
+        .ldiv-desc {
+            font-size: .8rem;
+            line-height: 1.5;
+            opacity: .78;
+            margin: 4px 0 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-align: center;
+        }
         nav a.nav-admin {
             background: #ffffff38;
             border: 1.5px solid #ffffff99;
@@ -1370,8 +1505,7 @@
         <a href="#home" class="logo-link" style="padding:0"><img class="nav-logo" src="logo-nav.png" alt="Tune Up"></a>
         <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
         <div class="nav-links" id="navLinks">
-            <a href="#home">HOME</a><a href="#filosofi">L &amp; F</a><a href="#story">STORY</a><a href="#pdn">PDN</a><a href="#fown">JAJARAN
-          FOWN</a><a href="#lead">ADMIN DIVISI</a><a href="#update">UPDATE</a><a href="#daftar">DAFTAR</a>
+            <a href="#home">HOME</a><a href="#filosofi">L &amp; F</a><a href="#story">STORY</a><a href="#pdn">PDN</a><a href="#fown">FOWN</a><a href="#lead">ADMIN DIVISI</a><a href="#update">UPDATE</a><a href="#daftar">DAFTAR</a>
         </div>
     </nav>
 
@@ -1380,20 +1514,21 @@
             <h1 id="heroTitle">TUNE UP</h1>
             <p class="tag" id="heroTag"></p>
             <div class="base" id="heroBase">RHYTHM</div><br>
-            <div class="btns"><a class="btn" href="#story">Baca Story</a><a class="btn alt" href="#fown">Kenali Jajaran</a></div>
+            <div class="btns"><a class="btn" href="#story">Baca Story</a></div>
         </section>
 
         <div id="filosofi" class="reveal" style="padding-top:60px">
-            <h2>LOGO DAN FILOSOFI</h2>
+            <h2>LOGO &amp; FILOSOFI</h2>
             <p class="sub">Makna di balik logo &amp; warna</p>
         </div>
         <div class="hero-grid" id="about">
             <section class="logo-col">
                 <img id="mainLogo" src="logo.jpg" alt="Logo TUNE UP">
-                <div class="chips">
-                    <span style="background:var(--blue)">Baby Blue</span><span style="background:var(--pink)">Soft Pink</span>
-                    <span style="background:var(--lav)">Lavender</span><span style="background:var(--yellow)">Butter Yellow</span><span style="background:var(--mint)">Mint</span>
+                <div class="chips" id="colorChips">
+                    <span data-color="blue" style="background:var(--blue)">Baby Blue</span><span data-color="pink" style="background:var(--pink)">Soft Pink</span>
+                    <span data-color="lav" style="background:var(--lav)">Lavender</span><span data-color="yellow" style="background:var(--yellow)">Butter Yellow</span><span data-color="mint" style="background:var(--mint)">Mint</span>
                 </div>
+                <div class="color-info" id="colorInfo"></div>
             </section>
             <section class="reveal">
                 <div class="panel" id="filosofiPanel"></div>
@@ -1401,7 +1536,7 @@
         </div>
 
         <section id="story">
-            <h2 class="reveal">STORY SQUAD</h2>
+            <h2 class="reveal">STORY TUNE UP</h2>
             <p class="sub reveal">Perjalanan Tune Up</p>
             <div class="tl" id="storyList"></div>
             <div class="quote reveal" id="quoteText"></div>
@@ -1410,20 +1545,19 @@
 
         <section id="pdn">
             <h2 class="reveal">PDN</h2>
-            <p class="sub reveal">Struktur FOWN, Divisi &amp; Member · klik PDN untuk salin</p>
+            <p class="sub reveal">PDN FOWN, Admin Divisi &amp; Member</p>
             <div class="cards" id="pdnCards"></div>
         </section>
 
         <section id="fown">
-            <h2 class="reveal">JAJARAN FOWN</h2>
+            <h2 class="reveal">FOWN</h2>
             <p class="sub reveal">Orang-orang di balik harmoni</p>
             <div class="lineup" id="fownLineup"></div>
         </section>
 
         <section id="lead" class="reveal">
-            <h2>LEAD DIVISI</h2>
-            <p class="sub">Pemimpin tiap divisi · klik tombol untuk melihat anggota
-            </p>
+            <h2>ADMIN DIVISI</h2>
+            <p class="sub">Divisi di TUNE UP · klik tombol untuk melihat lead &amp; anggota</p>
             <p class="swipe-hint">← Geser ke kiri / kanan →</p>
             <div class="leads" id="leadsGrid"></div>
         </section>
@@ -1437,10 +1571,12 @@
 
         <section id="daftar" class="reveal">
             <h2>PENDAFTARAN</h2>
-            <p class="sub" id="daftarSub">Bergabung bersama keluarga besar TUNE UP · Base RHYTHM</p>
+            <p class="sub" id="daftarSub">Bergabung bersama keluarga besar TUNE UP</p>
             <div class="reg-grid" id="regGrid"></div>
         </section>
     </main>
+
+    <div class="ch-bar" id="chBar"></div>
 
     <footer>
         <b id="footTitle">TUNE UP</b> · Base <span id="footBase">RHYTHM</span><br> © 2026 Tune Up Squad
@@ -1455,9 +1591,9 @@
 
     <div id="toast"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js"></script>
-    <script src="supabase-client.js"></script>
-    <script src="app.js"></script>
+    <script src="config.js?v=2"></script>
+    <script src="supabase-client.js?v=2"></script>
+    <script src="app.js?v=2"></script>
 </body>
 
 </html>

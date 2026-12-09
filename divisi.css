@@ -78,7 +78,33 @@ font-size:.68rem;font-weight:800;letter-spacing:.12em;padding:4px 11px;border-ra
 .others a:hover,.others a.on{background:var(--blue);transform:translateY(-3px)}
 footer{position:relative;z-index:1;text-align:center;padding:30px 20px;background:#ffffffa0}
 
+/* Spotlight Card khusus LEAD agar tampil lebih wah */
+.lead-spotlight{position:relative;max-width:560px;margin:0 auto 44px;padding:30px 28px;border-radius:32px;
+background:linear-gradient(145deg,#ffffffea,#f3f8ffe6 50%,#fff1f8e6);border:2.5px solid #fff;
+box-shadow:0 20px 50px #8ca8dc55,inset 0 2px 0 #fff;display:flex;align-items:center;gap:26px;overflow:hidden;animation:rise .7s both}
+.lead-spotlight::before{content:"✦";position:absolute;right:20px;top:14px;font-size:2.2rem;color:#c8b0e677;pointer-events:none;animation:twinkle 3s ease-in-out infinite}
+.lead-spotlight::after{content:"♪";position:absolute;right:-8px;bottom:-22px;font-size:7.5rem;color:#a2d2ff38;pointer-events:none;transform:rotate(-12deg)}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(18deg);opacity:.95}}
+.lead-spotlight .avatar-wrap{width:176px;height:176px;margin-bottom:0;flex-shrink:0}
+.lead-spotlight .avatar{width:136px;height:136px;font-size:3rem;border:5px solid #fff;box-shadow:0 14px 32px #7b96c466}
+.lead-spotlight .shape-bg{filter:drop-shadow(0 10px 22px #9eb6e066)}
+.lead-info{position:relative;z-index:1;text-align:left;flex:1}
+.lead-crown{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;font-size:.74rem;font-weight:800;letter-spacing:.14em;
+background:linear-gradient(120deg,#ffe082,#ffb6c1,#cdb4db);color:#47355c;box-shadow:0 4px 14px #e5a3c455;margin-bottom:8px}
+.lead-info .m-name{font-size:1.65rem;font-weight:900;letter-spacing:.03em;margin-bottom:4px;
+background:linear-gradient(90deg,#4a5a7a,#6d8fc7,#b86fa5);-webkit-background-clip:text;color:transparent}
+.lead-info .m-role{font-size:.82rem;margin-bottom:6px}
+.lead-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lead-meta .m-code,.lead-meta .m-status{margin-top:0}
+.sec-divider{text-align:center;font-size:.78rem;font-weight:800;letter-spacing:.26em;opacity:.65;margin-bottom:24px}
+
 @media(max-width:600px){
+  .lead-spotlight{flex-direction:column;text-align:center;padding:24px 18px;gap:16px}
+  .lead-info{text-align:center}
+  .lead-meta{justify-content:center}
+  .lead-spotlight .avatar-wrap{width:152px;height:152px}
+  .lead-spotlight .avatar{width:116px;height:116px;font-size:2.4rem}
+  .lead-info .m-name{font-size:1.35rem}
   nav{padding:8px 14px}
   nav .logo img{height:34px}
   nav a.l{font-size:.74rem;padding:5px 10px}

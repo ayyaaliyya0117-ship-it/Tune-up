@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS public.divisions (
   description TEXT NOT NULL DEFAULT '',
   lead_name TEXT NOT NULL,
   lead_photo TEXT NOT NULL DEFAULT '',
+  logo_path TEXT NOT NULL DEFAULT '',
   lead_status TEXT NOT NULL DEFAULT 'Aktif',
   reg_url TEXT NOT NULL DEFAULT '',
   reg_open BOOLEAN NOT NULL DEFAULT TRUE,
@@ -90,6 +91,25 @@ CREATE TABLE IF NOT EXISTS public.updates (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.bases (
+  id BIGSERIAL PRIMARY KEY,
+  base_label TEXT NOT NULL DEFAULT 'Base 1',
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  reg_url TEXT NOT NULL DEFAULT '',
+  reg_open BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS public.channels (
+  id BIGSERIAL PRIMARY KEY,
+  icon TEXT NOT NULL DEFAULT '📢',
+  name TEXT NOT NULL,
+  url TEXT NOT NULL DEFAULT '',
+  color_class TEXT NOT NULL DEFAULT 'ch-blue',
+  sort_order INT NOT NULL DEFAULT 1
+);
+
 -- 3. Fungsi Helper Cek Izin Role di RLS
 CREATE OR REPLACE FUNCTION public.has_admin_perm(required_perm TEXT)
 RETURNS BOOLEAN
@@ -116,6 +136,8 @@ ALTER TABLE public.fown_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.divisions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.division_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.updates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.channels ENABLE ROW LEVEL SECURITY;
 
 -- Publik boleh MEMBACA konten website
 DROP POLICY IF EXISTS "public_read_settings" ON public.site_settings;
@@ -138,6 +160,12 @@ CREATE POLICY "public_read_div_members" ON public.division_members FOR SELECT US
 
 DROP POLICY IF EXISTS "public_read_updates" ON public.updates;
 CREATE POLICY "public_read_updates" ON public.updates FOR SELECT USING (TRUE);
+
+DROP POLICY IF EXISTS "public_read_bases" ON public.bases;
+CREATE POLICY "public_read_bases" ON public.bases FOR SELECT USING (TRUE);
+
+DROP POLICY IF EXISTS "public_read_channels" ON public.channels;
+CREATE POLICY "public_read_channels" ON public.channels FOR SELECT USING (TRUE);
 
 -- Admin yang login boleh membaca roles & profil sendiri (atau semua jika punya perm 'users')
 DROP POLICY IF EXISTS "auth_read_roles" ON public.roles;
@@ -186,6 +214,16 @@ CREATE POLICY "write_updates" ON public.updates FOR ALL TO authenticated
   USING (public.has_admin_perm('updates') OR public.has_admin_perm('story'))
   WITH CHECK (public.has_admin_perm('updates') OR public.has_admin_perm('story'));
 
+DROP POLICY IF EXISTS "write_bases" ON public.bases;
+CREATE POLICY "write_bases" ON public.bases FOR ALL TO authenticated
+  USING (public.has_admin_perm('divisi') OR public.has_admin_perm('hero'))
+  WITH CHECK (public.has_admin_perm('divisi') OR public.has_admin_perm('hero'));
+
+DROP POLICY IF EXISTS "write_channels" ON public.channels;
+CREATE POLICY "write_channels" ON public.channels FOR ALL TO authenticated
+  USING (public.has_admin_perm('hero') OR public.has_admin_perm('divisi'))
+  WITH CHECK (public.has_admin_perm('hero') OR public.has_admin_perm('divisi'));
+
 -- 5. Storage Bucket 'photos' untuk upload foto dari Admin Panel
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('photos', 'photos', TRUE)
@@ -202,11 +240,9 @@ DROP POLICY IF EXISTS "admin_update_photos" ON storage.objects;
 CREATE POLICY "admin_update_photos" ON storage.objects FOR UPDATE TO authenticated
   USING (bucket_id = 'photos' AND EXISTS (SELECT 1 FROM public.admin_profiles WHERE id = auth.uid()));
 
--- 6. Seed Data Awal
+-- 6. Seed Data Awal (1 Role tunggal: Admin dengan akses penuh)
 INSERT INTO public.roles (name, label, permissions) VALUES
-  ('super_admin', 'Super Admin (FOWN)', '["hero","filosofi","story","pdn","fown","divisi","updates","users"]'::jsonb),
-  ('admin_divisi', 'Admin Divisi (Sekre)', '["divisi","fown"]'::jsonb),
-  ('editor', 'Editor Konten', '["hero","filosofi","story","pdn","updates"]'::jsonb)
+  ('admin', 'Admin', '["hero","filosofi","story","pdn","fown","divisi","updates","users"]'::jsonb)
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO public.site_settings (key_name, value_text) VALUES
@@ -216,6 +252,9 @@ INSERT INTO public.site_settings (key_name, value_text) VALUES
   ('logo_path', 'logo.jpg'),
   ('telegram_group_url', 'https://t.me/tuneup_rhythm'),
   ('telegram_channel_url', 'https://t.me/tuneup_channel'),
+  ('ch_ofc_url', 'https://t.me/tuneup_channel'),
+  ('ch_menfess_url', 'https://t.me/tuneup_menfess'),
+  ('ch_shitpost_url', 'https://t.me/tuneup_shitpost'),
   ('filosofi_1', 'Logo TUNE UP menggambarkan squad yang penuh kreativitas, semangat, dan kebersamaan. Dua karakter yang memainkan gitar dan bernyanyi melambangkan keberanian berekspresi, kepercayaan diri, serta kemampuan untuk saling melengkapi. Elemen musik dan ornamen dekoratif mencerminkan keberagaman bakat, imajinasi, dan energi yang dinamis.'),
   ('filosofi_2', 'Warna Baby Blue sebagai warna utama melambangkan ketenangan, kebebasan, dan kreativitas. Dipadukan dengan soft pink, lavender, butter yellow, dan mint yang merepresentasikan kelembutan, keceriaan, kehangatan, serta kesegaran. Perpaduan warna pastel ini mencerminkan squad yang ramah, penuh warna, dan positif.'),
   ('filosofi_3', 'TUNE UP bukan sekadar tentang menjadi lebih baik, tetapi tentang tumbuh bersama, menciptakan harmoni, dan menyebarkan kebahagiaan. Setiap perbedaan menjadi melodi yang saling melengkapi, menciptakan kebersamaan yang indah dan bermakna.'),
@@ -224,8 +263,23 @@ INSERT INTO public.site_settings (key_name, value_text) VALUES
   ('member_reg_title', 'Gabung Jadi Member Note!'),
   ('member_reg_desc', 'Yuk jadi bagian dari harmoni TUNE UP di Base RHYTHM! Terbuka untuk kamu yang suka musik, ramah, aktif, dan ingin tumbuh bersama.'),
   ('member_reg_url', 'https://t.me/tuneup_rhythm'),
-  ('member_reg_status', 'open')
+  ('member_reg_status', 'open'),
+  ('admin_reg_desc', 'Pilih divisi yang sesuai dengan minat dan bakatmu untuk ikut membangun TUNE UP.')
 ON CONFLICT (key_name) DO NOTHING;
+
+INSERT INTO public.bases (base_label, name, description, reg_url, reg_open, sort_order)
+SELECT * FROM (VALUES
+  ('Base 1', 'RHYTHM', 'Base utama keluarga besar TUNE UP! Terbuka untuk kamu yang suka musik, ramah, aktif, dan ingin tumbuh bersama.', 'https://t.me/tuneup_rhythm', TRUE, 1)
+) AS v(base_label, name, description, reg_url, reg_open, sort_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.bases);
+
+INSERT INTO public.channels (icon, name, url, color_class, sort_order)
+SELECT * FROM (VALUES
+  ('📢', 'CH OFC', 'https://t.me/tuneup_channel', 'ch-blue', 1),
+  ('💌', 'CH MENFESS', 'https://t.me/tuneup_menfess', 'ch-pink', 2),
+  ('🎲', 'SHITPOST', 'https://t.me/tuneup_shitpost', 'ch-lav', 3)
+) AS v(icon, name, url, color_class, sort_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.channels);
 
 INSERT INTO public.story_steps (title, content, color_var, sort_order)
 SELECT * FROM (VALUES

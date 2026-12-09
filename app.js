@@ -14,6 +14,12 @@
   document.getElementById('footBase').textContent = st.base_name || 'RHYTHM';
   document.getElementById('daftarSub').textContent = `Bergabung bersama keluarga besar ${st.site_title || 'TUNE UP'} · Base ${st.base_name || 'RHYTHM'}`;
   document.getElementById('tgChannel').href = st.telegram_channel_url || 'https://t.me/tuneup_channel';
+  const chBar = document.getElementById('chBar');
+  if (chBar) {
+    chBar.innerHTML = (data.channels || []).map(c =>
+      `<a class="ch-btn ${esc(c.color_class || 'ch-blue')}" href="${esc(c.url || '#')}" target="_blank" rel="noopener">${esc(c.icon || '')} ${esc(c.name)}</a>`
+    ).join('');
+  }
 
   // Filosofi
   document.getElementById('filosofiPanel').innerHTML = [st.filosofi_1, st.filosofi_2, st.filosofi_3]
@@ -27,16 +33,37 @@
   document.getElementById('quoteText').textContent = st.quote_text || '';
   document.getElementById('closingText').textContent = st.closing_text || '';
 
+  // Interaksi klik warna -> tampilkan penjelasan warna
+  const COLOR_DESC = {
+    blue:   { title: 'Baby Blue (Warna Utama)', bg: 'var(--blue)',   text: 'Melambangkan ketenangan, kebebasan, dan kreativitas yang menjadi fondasi karakter TUNE UP.' },
+    pink:   { title: 'Soft Pink',               bg: 'var(--pink)',   text: 'Merepresentasikan kelembutan, keramahan, dan rasa saling menghargai antar member.' },
+    lav:    { title: 'Lavender',                bg: 'var(--lav)',    text: 'Melambangkan imajinasi, keunikan, dan sisi artistik dari beragam bakat di dalam squad.' },
+    yellow: { title: 'Butter Yellow',           bg: 'var(--yellow)', text: 'Menghadirkan keceriaan, kehangatan, dan energi positif yang menyebarkan kebahagiaan.' },
+    mint:   { title: 'Mint',                    bg: 'var(--mint)',   text: 'Merepresentasikan kesegaran, semangat baru, dan harmoni yang menyeimbangkan perbedaan.' },
+  };
+  const colorInfo = document.getElementById('colorInfo');
+  document.querySelectorAll('#colorChips span').forEach(chip => chip.addEventListener('click', () => {
+    const key = chip.dataset.color, info = COLOR_DESC[key];
+    if (!info || !colorInfo) return;
+    const wasActive = chip.classList.contains('active');
+    document.querySelectorAll('#colorChips span').forEach(c => c.classList.remove('active'));
+    if (wasActive) { colorInfo.classList.remove('show'); return; }
+    chip.classList.add('active');
+    colorInfo.style.borderLeftColor = info.bg;
+    colorInfo.innerHTML = `<b>${info.title}</b>${info.text}`;
+    colorInfo.classList.add('show');
+  }));
+
   // PDN
   const pdnBy = { FOWN: [], ADMIN: [], MEMBER: [] };
   data.pdn.forEach(p => { if (pdnBy[p.category]) pdnBy[p.category].push(p); });
   document.getElementById('pdnCards').innerHTML = `
     <div class="card c1 reveal">
-      <div class="card-head"><h3><span class="card-ico">🎼</span> FOWN</h3><span class="copy-hint">Klik kode 📋</span></div>
+      <div class="card-head"><h3><span class="card-ico">🎼</span> FOWN</h3><span class="copy-hint">Klik PDN 📋</span></div>
       <ul>${pdnBy.FOWN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
     </div>
     <div class="card c2 reveal delay2">
-      <div class="card-head"><h3><span class="card-ico">🎷</span> ADMIN</h3><span class="copy-hint">Klik kode 📋</span></div>
+      <div class="card-head"><h3><span class="card-ico">🎷</span> ADMIN</h3><span class="copy-hint">Klik PDN 📋</span></div>
       <ul>${pdnBy.ADMIN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
     </div>
     <div class="card c3 wide reveal">
@@ -71,19 +98,15 @@
       </div>`;
     }).join('')}</div>`).join('');
 
-  // Lead Divisi
+  // Admin Divisi (tampilkan Logo Divisi, Lead tampil wah di halaman anggota)
   const leadBgs = ['#8ec2f5', '#f4a0b8', '#b8a0d2', '#8fcfa5', '#f0cf74', '#8ec2f5'];
   document.getElementById('leadsGrid').innerHTML = data.divisions.map((d, i) => {
-    const ini = (d.lead_name || '?')[0].toUpperCase();
-    const short = d.title.replace(' DIVISION', '').replace(' TEAM', '');
-    const img = d.lead_photo ? `<img src="${esc(d.lead_photo)}" alt="${esc(d.lead_name)}" onerror="this.remove()">` : '';
-    const non = String(d.lead_status || 'Aktif').toLowerCase().replace('-', '') === 'nonaktif';
-    return `<div class="lead${non ? ' is-nonaktif' : ''}">
-      <div class="lring"><div class="lpic" style="background:${leadBgs[i % leadBgs.length]}">${esc(ini)}${img}</div></div>
-      <div class="ldiv">${esc(d.icon)} ${esc(d.title)}</div>
-      <div class="lname">${esc(d.lead_name)}</div>
-      <div class="lrole">LEAD ${esc(short)}</div>
-      <div style="margin:-6px 0 12px">${statusPill(d.lead_status)}</div>
+    const img = d.logo_path ? `<img src="${esc(d.logo_path)}" alt="${esc(d.title)}" onerror="this.remove()">` : '';
+    return `<div class="lead">
+      <div class="lring"><div class="lpic" style="background:${leadBgs[i % leadBgs.length]}">${esc(d.icon)}${img}</div></div>
+      <div class="lname" style="margin-top:12px">${esc(d.title)}</div>
+      <div class="lrole">PDN · ${esc(d.code)}</div>
+      <p class="ldiv-desc">${esc(d.description || '')}</p>
       <a class="lbtn" href="${esc(d.page_file)}">Lihat Anggota →</a>
     </div>`;
   }).join('');
@@ -110,16 +133,17 @@
     btn.firstElementChild.textContent = open ? 'Tutup' : 'Baca selengkapnya';
   }));
 
-  // Pendaftaran
+  // Pendaftaran (Admin Divisi + Member Multi-Base langsung di halaman utama)
   const anyAdminOpen = data.divisions.some(d => d.reg_open && d.reg_url);
-  const isMemOpen = (st.member_reg_status || 'open') === 'open';
+  const bases = data.bases || [];
+  const anyBaseOpen = bases.some(b => b.reg_open && b.reg_url);
   document.getElementById('regGrid').innerHTML = `
     <div class="reg-card reg-admin">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <h3 style="margin:0">🎷 PENDAFTARAN ADMIN DIVISI</h3>
         <span class="mem-badge ${anyAdminOpen ? '' : 'closed'}" style="margin:0">${anyAdminOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
-      <p class="reg-sub">Pilih divisi yang sesuai dengan minat dan bakatmu</p>
+      <p class="reg-sub">${nl2br(st.admin_reg_desc || 'Pilih divisi yang sesuai dengan minat dan bakatmu.')}</p>
       <div class="reg-list">${data.divisions.map(d => {
         const open = Boolean(d.reg_open && d.reg_url);
         return `<div class="reg-row">
@@ -128,19 +152,28 @@
         </div>`;
       }).join('')}</div>
     </div>
-    <div class="reg-card reg-member">
-      <div>
-        <h3>🎵 PENDAFTARAN MEMBER</h3>
-        <p class="reg-sub">Jadilah bagian dari melodi TUNE UP</p>
-        <span class="mem-badge ${isMemOpen ? '' : 'closed'}">${isMemOpen ? '● OPEN RECRUITMENT' : '● PENDAFTARAN TUTUP'}</span>
-        <div class="mem-title">${esc(st.member_reg_title || 'Gabung Jadi Member Note!')}</div>
-        <p class="mem-desc">${nl2br(st.member_reg_desc || '')}</p>
-        <div class="mem-note" style="letter-spacing:.25em">${esc(st.base_name || 'RHYTHM')}</div>
+    <div class="reg-card reg-member" style="text-align:left;justify-content:flex-start">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+        <h3 style="margin:0">🎵 PENDAFTARAN MEMBER</h3>
+        <span class="mem-badge ${anyBaseOpen ? '' : 'closed'}" style="margin:0">${anyBaseOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
-      <div>${isMemOpen && st.member_reg_url
-        ? `<a class="mem-btn" href="${esc(st.member_reg_url)}" target="_blank" rel="noopener">Daftar Sebagai Member →</a>`
-        : `<span class="reg-closed" style="display:inline-block;padding:10px 24px;font-size:.88rem">Pendaftaran Member Sedang Tutup</span>`}
-      </div>
+      <p class="reg-sub">${nl2br(st.member_reg_desc || 'Pilih base TUNE UP yang sedang open recruitment!')}</p>
+      <div class="base-list">${bases.map(b => {
+        const open = Boolean(b.reg_open && b.reg_url);
+        return `<div class="base-card">
+          <div class="base-top">
+            <div class="base-pill">
+              <span class="base-num">${esc(b.base_label || 'Base')}</span>
+              <span class="base-name">${esc(b.name)}</span>
+            </div>
+            <span class="mem-badge ${open ? '' : 'closed'}" style="margin:0">${open ? '● OPEN' : '● TUTUP'}</span>
+          </div>
+          <p class="base-desc">${nl2br(b.description || '')}</p>
+          ${open
+            ? `<a class="mem-btn" style="padding:10px 22px;font-size:.85rem" href="${esc(b.reg_url)}" target="_blank" rel="noopener">Daftar Member ${esc(b.name)} →</a>`
+            : `<span class="reg-closed" style="display:inline-block">Pendaftaran ${esc(b.name)} Tutup</span>`}
+        </div>`;
+      }).join('')}</div>
     </div>`;
 
   // Copy PDN 1 klik

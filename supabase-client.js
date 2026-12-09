@@ -7,6 +7,9 @@ window.TUNEUP_DEFAULT = {
     logo_path: 'logo.jpg',
     telegram_group_url: 'https://t.me/tuneup_rhythm',
     telegram_channel_url: 'https://t.me/tuneup_channel',
+    ch_ofc_url: 'https://t.me/tuneup_channel',
+    ch_menfess_url: 'https://t.me/tuneup_menfess',
+    ch_shitpost_url: 'https://t.me/tuneup_shitpost',
     filosofi_1: 'Logo TUNE UP menggambarkan squad yang penuh kreativitas, semangat, dan kebersamaan. Dua karakter yang memainkan gitar dan bernyanyi melambangkan keberanian berekspresi, kepercayaan diri, serta kemampuan untuk saling melengkapi. Elemen musik dan ornamen dekoratif mencerminkan keberagaman bakat, imajinasi, dan energi yang dinamis.',
     filosofi_2: 'Warna Baby Blue sebagai warna utama melambangkan ketenangan, kebebasan, dan kreativitas. Dipadukan dengan soft pink, lavender, butter yellow, dan mint yang merepresentasikan kelembutan, keceriaan, kehangatan, serta kesegaran. Perpaduan warna pastel ini mencerminkan squad yang ramah, penuh warna, dan positif.',
     filosofi_3: 'TUNE UP bukan sekadar tentang menjadi lebih baik, tetapi tentang tumbuh bersama, menciptakan harmoni, dan menyebarkan kebahagiaan. Setiap perbedaan menjadi melodi yang saling melengkapi, menciptakan kebersamaan yang indah dan bermakna.',
@@ -16,6 +19,7 @@ window.TUNEUP_DEFAULT = {
     member_reg_desc: 'Yuk jadi bagian dari harmoni TUNE UP di Base RHYTHM! Terbuka untuk kamu yang suka musik, ramah, aktif, dan ingin tumbuh bersama.',
     member_reg_url: 'https://t.me/tuneup_rhythm',
     member_reg_status: 'open',
+    admin_reg_desc: 'Pilih divisi yang sesuai dengan minat dan bakatmu untuk ikut membangun TUNE UP.',
   },
   stories: [
     { id: 1, title: '2026 — AWAL MULA', content: 'Tune Up berawal dari sebuah studio musik kecil di sudut kota pada tahun 2026. Tempat yang awalnya hanya menjadi ruang pelarian bagi beberapa anak muda dengan kegemaran yang sama terhadap musik. Tidak ada rencana besar ataupun ambisi untuk menjadi terkenal. Mereka hanya ingin bermain musik, menciptakan lagu dan menikmati waktu bersama.', color_var: '--blue', sort_order: 1 },
@@ -82,6 +86,14 @@ window.TUNEUP_DEFAULT = {
     { id: 2, month_label: 'Desember 2026', category: 'Konten', title: 'Video Perkenalan Jajaran & Divisi', content: 'Konten spesial pengenalan pengurus dan divisi Tune Up sudah tayang di channel. Yuk tonton dan ramaikan!', photo_path: '', link_url: '', sort_order: 2 },
     { id: 3, month_label: 'Desember 2026', category: 'Trend', title: 'Challenge Cover 15 Detik #TuneUpVibe', content: 'Ikutan trend bulanan kita: nyanyi atau main instrumen 15 detik pakai nuansa pop pastel. Karya terbaik masuk highlight!', photo_path: '', link_url: '', sort_order: 3 },
   ],
+  bases: [
+    { id: 1, base_label: 'Base 1', name: 'RHYTHM', description: 'Base utama keluarga besar TUNE UP! Terbuka untuk kamu yang suka musik, ramah, aktif, dan ingin tumbuh bersama.', reg_url: 'https://t.me/tuneup_rhythm', reg_open: true, sort_order: 1 },
+  ],
+  channels: [
+    { id: 1, icon: '📢', name: 'CH OFC', url: 'https://t.me/tuneup_channel', color_class: 'ch-blue', sort_order: 1 },
+    { id: 2, icon: '💌', name: 'CH MENFESS', url: 'https://t.me/tuneup_menfess', color_class: 'ch-pink', sort_order: 2 },
+    { id: 3, icon: '🎲', name: 'SHITPOST', url: 'https://t.me/tuneup_shitpost', color_class: 'ch-lav', sort_order: 3 },
+  ],
 };
 
 window.esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -104,7 +116,7 @@ window.fetchSiteData = async function () {
   const sb = window.getSupabase();
   if (!sb) return JSON.parse(JSON.stringify(window.TUNEUP_DEFAULT));
   try {
-    const [sRes, stRes, pRes, fRes, dRes, dmRes, uRes] = await Promise.all([
+    const [sRes, stRes, pRes, fRes, dRes, dmRes, uRes, bRes, cRes] = await Promise.all([
       sb.from('site_settings').select('*'),
       sb.from('story_steps').select('*').order('sort_order').order('id'),
       sb.from('pdn_items').select('*').order('sort_order').order('id'),
@@ -112,6 +124,8 @@ window.fetchSiteData = async function () {
       sb.from('divisions').select('*').order('sort_order').order('id'),
       sb.from('division_members').select('*').order('sort_order').order('id'),
       sb.from('updates').select('*').order('sort_order').order('id', { ascending: false }),
+      sb.from('bases').select('*').order('sort_order').order('id'),
+      sb.from('channels').select('*').order('sort_order').order('id'),
     ]);
     const settings = { ...window.TUNEUP_DEFAULT.settings };
     (sRes.data || []).forEach(r => { settings[r.key_name] = r.value_text; });
@@ -123,6 +137,8 @@ window.fetchSiteData = async function () {
       divisions: dRes.data?.length ? dRes.data : window.TUNEUP_DEFAULT.divisions,
       division_members: dmRes.data || window.TUNEUP_DEFAULT.division_members,
       updates: uRes.data || [],
+      bases: (!bRes.error && bRes.data?.length) ? bRes.data : window.TUNEUP_DEFAULT.bases,
+      channels: (!cRes.error && cRes.data) ? cRes.data : window.TUNEUP_DEFAULT.channels,
     };
   } catch (err) {
     console.warn('Gagal memuat dari Supabase, menggunakan data bawaan:', err);

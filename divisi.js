@@ -11,26 +11,42 @@
   const bgs = ['#8ec2f5', '#f4a0b8', '#b8a0d2', '#8fcfa5', '#f0cf74'];
   const short = d.title.replace(' DIVISION', '').replace(' TEAM', '');
 
-  const people = [
-    { name: d.lead_name, role: 'LEAD ' + short, photo: d.lead_photo, status: d.lead_status || 'Aktif', isLead: true },
-    ...members.map(m => ({ name: m.name, role: m.role_label || 'ANGGOTA ' + short, photo: m.photo_path, status: m.status || 'Aktif', isLead: false })),
-  ];
+  const leadSt = (d.lead_status || 'Aktif').trim() || 'Aktif';
+  const leadLow = leadSt.toLowerCase().replace('-', '');
+  const leadStCls = leadLow === 'aktif' ? 'st-aktif' : (leadLow === 'nonaktif' ? 'st-nonaktif' : 'st-other');
+  const leadIni = (d.lead_name || '?')[0].toUpperCase();
+  const leadImg = d.lead_photo ? `<img src="${esc(d.lead_photo)}" alt="${esc(d.lead_name)}" onerror="this.remove()">` : '';
 
-  const cards = people.map((p, i) => {
-    const ini = (p.name || '?')[0].toUpperCase();
-    const tag = p.isLead ? `<span class="lead-tag">★ LEAD</span>` : '';
-    const img = p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" onerror="this.remove()">` : '';
-    const st = (p.status || 'Aktif').trim() || 'Aktif';
+  const leadSpotlight = `<div class="lead-spotlight${leadLow === 'nonaktif' ? ' is-nonaktif' : ''}">
+    <div class="avatar-wrap">
+      <div class="shape-bg"></div>
+      <span class="lead-tag">★ LEAD</span>
+      <div class="avatar" style="--av-bg:${bgs[0]}">${esc(leadIni)}${leadImg}</div>
+    </div>
+    <div class="lead-info">
+      <div class="lead-crown">👑 LEAD ${esc(short)}</div>
+      <div class="m-name">${esc(d.lead_name)}</div>
+      <div class="m-role">Pemimpin ${esc(d.title)}</div>
+      <div class="lead-meta">
+        <span class="m-code">${esc(d.code)} · ${esc(short)}</span>
+        <span class="m-status ${leadStCls}">● ${esc(leadSt)}</span>
+      </div>
+    </div>
+  </div>`;
+
+  const cards = members.map((m, i) => {
+    const ini = (m.name || '?')[0].toUpperCase();
+    const img = m.photo_path ? `<img src="${esc(m.photo_path)}" alt="${esc(m.name)}" onerror="this.remove()">` : '';
+    const st = (m.status || 'Aktif').trim() || 'Aktif';
     const low = st.toLowerCase().replace('-', '');
     const stCls = low === 'aktif' ? 'st-aktif' : (low === 'nonaktif' ? 'st-nonaktif' : 'st-other');
-    return `<div class="member-card${p.isLead ? ' is-lead' : ''}${low === 'nonaktif' ? ' is-nonaktif' : ''}" style="animation-delay:${i * .08}s">
+    return `<div class="member-card${low === 'nonaktif' ? ' is-nonaktif' : ''}" style="animation-delay:${(i + 1) * .08}s">
       <div class="avatar-wrap">
         <div class="shape-bg"></div>
-        ${tag}
-        <div class="avatar" style="--av-bg:${bgs[i % 5]}">${esc(ini)}${img}</div>
+        <div class="avatar" style="--av-bg:${bgs[(i + 1) % 5]}">${esc(ini)}${img}</div>
       </div>
-      <div class="m-role">${esc(p.role)}</div>
-      <div class="m-name">${esc(p.name)}</div>
+      <div class="m-role">${esc(m.role_label || 'ANGGOTA ' + short)}</div>
+      <div class="m-name">${esc(m.name)}</div>
       <div class="m-code">${esc(d.code)} · ${esc(short)}</div>
       <span class="m-status ${stCls}">● ${esc(st)}</span>
     </div>`;
@@ -47,10 +63,11 @@
   const links = data.divisions.map(v => `<a href="${esc(v.page_file)}" class="${v.slug === d.slug ? 'on' : ''}">${esc(v.icon)} ${esc(v.title)}</a>`).join('');
   document.body.innerHTML = `
   <nav><a class="logo" href="index.html"><img src="logo-nav.png" alt="Tune Up"></a>
-    <a class="l" href="index.html#lead">← KEMBALI</a><a class="l" href="index.html#fown">JAJARAN FOWN</a>${adminNav}</nav>
+    <a class="l" href="index.html#lead">← KEMBALI</a><a class="l" href="index.html#fown">FOWN</a><a class="l" href="index.html#daftar">DAFTAR</a>${adminNav}</nav>
   <main>
-    <header><small>ANGGOTA DIVISI · TUNE UP · RHYTHM</small><h1>${esc(d.icon)} ${esc(d.title)}</h1><p>${esc(d.description)}</p></header>
-    <div class="team-grid">${cards}</div>
+    <header><small>STRUKTUR DIVISI · TUNE UP · RHYTHM</small><h1>${esc(d.icon)} ${esc(d.title)}</h1><p>${esc(d.description)}</p></header>
+    ${leadSpotlight}
+    ${members.length ? `<div class="sec-divider">✦ ANGGOTA ${esc(d.title)} ✦</div><div class="team-grid">${cards}</div>` : ''}
     <div class="others">${links}</div>
   </main>
   <footer><b>TUNE UP</b> · Base RHYTHM<br>© 2026 Tune Up Squad</footer>`;
