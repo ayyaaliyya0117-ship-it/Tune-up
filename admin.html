@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Panel — TUNE UP</title>
+    <style>
+         :root {
+            --pink: #ffb6c1;
+            --lav: #cdb4db;
+            --blue: #a2d2ff;
+            --mint: #bde0c6;
+            --yellow: #ffeeb8;
+            --ink: #4a5a7a;
+            --deep: #5b7db8
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+            background: linear-gradient(160deg, #e6f3ff, #f5ecfa 50%, #eaf7ef)
+        }
+        
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 12px 26px;
+            background: linear-gradient(100deg, #6f9fe0, #9a8fe0 60%, #d79bd0);
+            color: #fff;
+            box-shadow: 0 4px 16px #6f9fe044
+        }
+        
+        .topbar b {
+            font-size: 1.1rem;
+            letter-spacing: .15em;
+            margin-right: auto
+        }
+        
+        .badge-role {
+            background: #ffffff35;
+            padding: 4px 14px;
+            border-radius: 99px;
+            font-size: .8rem;
+            font-weight: 700
+        }
+        
+        .tbtn {
+            color: #fff;
+            text-decoration: none;
+            background: #ffffff30;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: .82rem;
+            font-weight: 600;
+            border: 0;
+            cursor: pointer
+        }
+        
+        .tbtn:hover {
+            background: #ffffff50
+        }
+        
+        .wrap {
+            max-width: 1100px;
+            margin: 26px auto;
+            padding: 0 18px 60px
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px
+        }
+        
+        .tabs button {
+            border: 0;
+            cursor: pointer;
+            color: var(--ink);
+            background: #ffffffc8;
+            padding: 9px 18px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: .85rem;
+            box-shadow: 0 4px 12px #b9c9e533
+        }
+        
+        .tabs button.on {
+            background: var(--blue);
+            color: #26406b
+        }
+        
+        .card {
+            background: #ffffffd8;
+            border-radius: 22px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px #b9c9e533
+        }
+        
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+            color: var(--deep)
+        }
+        
+        h3 {
+            font-size: 1rem;
+            margin: 16px 0 10px;
+            color: var(--deep)
+        }
+        
+        label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 700;
+            margin: 10px 0 4px
+        }
+        
+        input[type=text],
+        input[type=email],
+        input[type=password],
+        input[type=number],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid #dce7f7;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: .9rem;
+            background: #fff
+        }
+        
+        input[type=file] {
+            width: 100%;
+            max-width: 100%;
+            font-size: .82rem
+        }
+        
+        textarea {
+            min-height: 86px;
+            resize: vertical
+        }
+        
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+        
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px
+        }
+        
+        .grid-row {
+            display: grid;
+            grid-template-columns: 130px 1fr 1fr 80px auto;
+            gap: 8px;
+            align-items: end
+        }
+        
+        .grid-user {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            gap: 8px;
+            align-items: end
+        }
+        
+        button,
+        .btn {
+            border: 0;
+            cursor: pointer;
+            padding: 9px 20px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: .85rem;
+            background: var(--blue);
+            color: #243e6b;
+            transition: .2s;
+            display: inline-block;
+            text-decoration: none
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(.97)
+        }
+        
+        .btn-pink {
+            background: var(--pink);
+            color: #6e243d
+        }
+        
+        .btn-mint {
+            background: var(--mint);
+            color: #1f5936
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: .78rem
+        }
+        
+        .alert {
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            font-weight: 600
+        }
+        
+        .ok {
+            background: #d4f5e2;
+            color: #1c5c38
+        }
+        
+        .bad {
+            background: #ffd6df;
+            color: #7c1f35
+        }
+        
+        .item-row {
+            background: #f8fbff;
+            border: 2px solid #e6effc;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px
+        }
+        
+        .thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px #0002;
+            vertical-align: middle
+        }
+        
+        .login-box {
+            max-width: 420px;
+            margin: 70px auto;
+            background: #ffffffe0;
+            padding: 32px;
+            border-radius: 26px;
+            box-shadow: 0 16px 40px #9eb7de44
+        }
+        
+        .perms-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 8px 0 12px
+        }
+        
+        .perms-grid label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f6ff;
+            padding: 5px 12px;
+            border-radius: 99px;
+            margin: 0;
+            cursor: pointer
+        }
+        
+        .flex-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+        
+        .actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+        
+        @media(max-width:768px) {
+            .topbar {
+                padding: 12px 14px;
+                gap: 8px
+            }
+            .topbar b {
+                width: 100%;
+                font-size: .98rem;
+                margin-right: 0
+            }
+            .badge-role {
+                font-size: .74rem;
+                padding: 4px 10px
+            }
+            .tbtn {
+                font-size: .76rem;
+                padding: 6px 12px
+            }
+            .wrap {
+                margin: 14px auto;
+                padding: 0 12px 50px
+            }
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 6px;
+                gap: 6px;
+                scrollbar-width: thin;
+                scrollbar-color: var(--lav) transparent
+            }
+            .tabs button {
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-size: .8rem;
+                padding: 8px 14px
+            }
+            .card {
+                padding: 16px 14px;
+                border-radius: 18px;
+                margin-bottom: 14px
+            }
+            h2 {
+                font-size: 1.05rem
+            }
+            .grid2,
+            .grid3,
+            .grid-row,
+            .grid-user {
+                grid-template-columns: 1fr
+            }
+            .item-row {
+                padding: 12px
+            }
+            .login-box {
+                margin: 28px 14px;
+                padding: 24px 18px;
+                border-radius: 20px
+            }
+            .perms-grid label {
+                font-size: .78rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root">
+        <p style="text-align:center;padding:60px">Memuat Admin Panel...
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>
