@@ -74,7 +74,7 @@
           <input type="password" name="password" required ${!sb ? 'disabled' : ''}>
           <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
             <button type="submit" style="flex:1" ${!sb ? 'disabled' : ''}>Masuk</button>
-            <a href="index.html" class="btn btn-pink">← Website</a>
+            <a href="index.html" class="btn btn-pink" onclick="event.preventDefault();window.location.replace('index.html')">← Website</a>
           </div>
         </form>
       </div>`;
@@ -568,7 +568,7 @@
         Object.keys(sessionStorage).forEach(k => { if (k.startsWith('sb-') && k.includes('auth-token')) sessionStorage.removeItem(k); });
       } catch (_) {}
       state.user = null; state.profile = null; state.perms = []; state.tab = ''; setMsg();
-      window.location.replace('admin.html');
+      window.location.replace('index.html');
     });
     document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
       state.tab = b.dataset.tab; setMsg(); render();
