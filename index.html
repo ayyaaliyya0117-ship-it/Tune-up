@@ -1502,28 +1502,28 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            opacity: 0;
             animation:
-                letterPop .65s cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * .08s) forwards,
-                letterWave 2.6s ease-in-out calc(.7s + var(--i) * .14s) infinite,
+                letterFade .55s ease calc(var(--i) * .07s) both,
+                letterWave 2.2s ease-in-out calc(var(--i) * .14s) infinite,
                 shine 6s linear infinite;
-            transition: transform .25s ease;
+            transition: filter .25s ease;
         }
         .hero h1 .hl:hover {
-            transform: translateY(-10px) scale(1.18) rotate(-5deg) !important;
+            animation-play-state: paused;
+            filter: drop-shadow(0 6px 12px #8ca8dc88);
         }
         .hero h1 .hl-sp {
             display: inline-block;
             width: .45em;
         }
-        @keyframes letterPop {
-            0% { opacity: 0; transform: translateY(26px) scale(.6) rotate(-8deg) }
-            100% { opacity: 1; transform: translateY(0) scale(1) rotate(0) }
+        @keyframes letterFade {
+            from { opacity: 0 }
+            to { opacity: 1 }
         }
         @keyframes letterWave {
-            0%, 100% { transform: translateY(0) rotate(0deg) }
-            45% { transform: translateY(-10px) rotate(3deg) }
-            65% { transform: translateY(2px) rotate(-2deg) }
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1) }
+            40% { transform: translateY(-14px) rotate(4deg) scale(1.06) }
+            65% { transform: translateY(3px) rotate(-2deg) scale(.98) }
         }
         nav a.nav-admin {
             background: #ffffff38;
@@ -1551,7 +1551,7 @@
 
     <main>
         <section class="hero" id="home">
-            <h1 id="heroTitle">TUNE UP</h1>
+            <h1 id="heroTitle"><span class="hl" style="--i:0">T</span><span class="hl" style="--i:1">U</span><span class="hl" style="--i:2">N</span><span class="hl" style="--i:3">E</span><span class="hl-sp">&nbsp;</span><span class="hl" style="--i:5">U</span><span class="hl" style="--i:6">P</span></h1>
             <p class="tag" id="heroTag"></p>
             <div class="base" id="heroBase">RHYTHM</div><br>
             <div class="btns"><a class="btn" href="#story">Baca Story</a></div>
@@ -1631,9 +1631,9 @@
 
     <div id="toast"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js?v=2"></script>
-    <script src="supabase-client.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="config.js?v=3"></script>
+    <script src="supabase-client.js?v=3"></script>
+    <script src="app.js?v=3"></script>
 </body>
 
 </html>
