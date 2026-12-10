@@ -33,7 +33,10 @@
     <div class="step reveal" style="--c:var(${esc(s.color_var || '--blue')})">
       <h3>${esc(s.title)}</h3>${nl2br(s.content)}
     </div>`).join('');
-  document.getElementById('quoteText').textContent = st.quote_text || '';
+  const quoteEl = document.getElementById('quoteText');
+  const fullQuote = st.quote_text || '';
+  quoteEl.textContent = '';
+  quoteEl.dataset.fullQuote = fullQuote;
   document.getElementById('closingText').textContent = st.closing_text || '';
 
   // Interaksi klik warna -> tampilkan penjelasan warna
@@ -311,9 +314,35 @@
     navLinks.classList.remove('open'); navToggle.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false');
   }));
 
+  // Animasi ketikan (typewriter) untuk quote Story saat masuk layar
+  function startTypewriter(el) {
+    if (!el || el.dataset.typed) return;
+    el.dataset.typed = '1';
+    const text = el.dataset.fullQuote || '';
+    const chars = [...text];
+    let i = 0;
+    const span = document.createElement('span');
+    const cur = document.createElement('span');
+    cur.className = 'tw-cur';
+    el.innerHTML = '';
+    el.appendChild(span);
+    el.appendChild(cur);
+    const stepType = () => {
+      if (i < chars.length) {
+        span.textContent += chars[i++];
+        setTimeout(stepType, chars[i - 1] === ',' || chars[i - 1] === '.' ? 160 : 42);
+      }
+    };
+    setTimeout(stepType, 350);
+  }
+
   // Reveal animasi: Story muncul pelan per part setelah benar-benar discroll
   const storyIo = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('show'); storyIo.unobserve(e.target); }
+    if (e.isIntersecting) {
+      e.target.classList.add('show');
+      if (e.target.id === 'quoteText') startTypewriter(e.target);
+      storyIo.unobserve(e.target);
+    }
   }), { threshold: .35, rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('#story .step.reveal, #story .quote.reveal, #story .closing.reveal').forEach(el => storyIo.observe(el));
 
