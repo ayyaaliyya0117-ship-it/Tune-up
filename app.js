@@ -311,9 +311,14 @@
     navLinks.classList.remove('open'); navToggle.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false');
   }));
 
-  // Reveal animasi & not melayang
+  // Reveal animasi: Story muncul pelan per part setelah benar-benar discroll
+  const storyIo = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('show'); storyIo.unobserve(e.target); }
+  }), { threshold: .35, rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('#story .step.reveal, #story .quote.reveal, #story .closing.reveal').forEach(el => storyIo.observe(el));
+
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  document.querySelectorAll('.reveal:not(#story .step):not(#story .quote):not(#story .closing)').forEach(el => io.observe(el));
   const n = document.getElementById('notes'), sy = ['♪', '♫', '♬', '★', '✦'], cl = ['#ffb6c1', '#cdb4db', '#a2d2ff', '#bde0c6', '#ffd97a'];
   for (let i = 0; i < 16; i++) {
     const s = document.createElement('span'); s.textContent = sy[i % 5];

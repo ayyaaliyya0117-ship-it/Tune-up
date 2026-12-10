@@ -1624,6 +1624,19 @@
             #divView .avatar-wrap { width: 124px; height: 124px }
             #divView .avatar { width: 94px; height: 94px; font-size: 2rem }
         }
+        #story .step.reveal,
+        #story .quote.reveal,
+        #story .closing.reveal {
+            opacity: 0;
+            transform: translateY(64px) scale(.97);
+            transition: opacity 1.6s cubic-bezier(.22, 1, .36, 1), transform 1.6s cubic-bezier(.22, 1, .36, 1);
+        }
+        #story .step.reveal.show,
+        #story .quote.reveal.show,
+        #story .closing.reveal.show {
+            opacity: 1;
+            transform: none;
+        }
         nav a.nav-admin {
             background: #ffffff38;
             border: 1.5px solid #ffffff99;
@@ -1734,7 +1747,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js?v=3"></script>
     <script src="supabase-client.js?v=3"></script>
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
     <script src="music.js?v=5"></script>
 </body>
 
