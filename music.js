@@ -1,7 +1,10 @@
 // Melodi latar instrumental lembut, lucu & ceria (Pop Pastel Music Box) — Web Audio API
 (function () {
-  let ctx = null, playing = false, timer = null, step = 0, master = null;
+  if (location.pathname.toLowerCase().includes('admin')) return;
+  let ctx = null, playing = false, timer = null, master = null;
+  let step = Number(sessionStorage.getItem('tuneup_bgm_step') || 0);
   let userMuted = sessionStorage.getItem('tuneup_bgm_muted') === '1';
+  const wasPlaying = sessionStorage.getItem('tuneup_bgm_playing') === '1';
 
   // Frekuensi nada (C Major / Pastel Pop — lembut & ceria)
   const N = {
@@ -102,7 +105,8 @@
       const ch = CHORDS[Math.floor((step % 32) / 8)];
       playChord(ch, 2.2);
     }
-    step++;
+    step = (step + 1) % MELODY.length;
+    sessionStorage.setItem('tuneup_bgm_step', String(step));
   }
 
   function updateBtn() {
@@ -121,6 +125,7 @@
     playing = true;
     userMuted = false;
     sessionStorage.setItem('tuneup_bgm_muted', '0');
+    sessionStorage.setItem('tuneup_bgm_playing', '1');
     tick();
     timer = setInterval(tick, 285); // ~105 BPM (ceria & santai)
     updateBtn();
@@ -130,11 +135,13 @@
     playing = false;
     userMuted = true;
     sessionStorage.setItem('tuneup_bgm_muted', '1');
+    sessionStorage.setItem('tuneup_bgm_playing', '0');
     if (timer) { clearInterval(timer); timer = null; }
     updateBtn();
   }
 
-  function init() {
+  function mountBtn() {
+    if (document.getElementById('bgmBtn')) { updateBtn(); return; }
     const btn = document.createElement('button');
     btn.id = 'bgmBtn';
     btn.type = 'button';
@@ -145,8 +152,21 @@
     });
     document.body.appendChild(btn);
     updateBtn();
+  }
+  window.mountBgmBtn = mountBtn;
 
-    // Otomatis mulai memutar saat interaksi pertama pengunjung (kecuali sedang di-mute)
+  function init() {
+    mountBtn();
+
+    // Jika sebelumnya sudah menyala di halaman lain, coba langsung lanjutkan
+    if (wasPlaying && !userMuted) {
+      try {
+        ensureCtx();
+        if (ctx.state === 'running') startBgm();
+      } catch (_) {}
+    }
+
+    // Otomatis mulai/lanjut memutar saat interaksi pertama pengunjung (kecuali sedang di-mute)
     const autoStart = () => {
       if (!userMuted && !playing) startBgm();
       window.removeEventListener('pointerdown', autoStart);

@@ -71,4 +71,5 @@
     <div class="others">${links}</div>
   </main>
   <footer><b>TUNE UP</b> · Base RHYTHM<br>© 2026 Tune Up Squad</footer>`;
+  if (window.mountBgmBtn) window.mountBgmBtn();
 })();

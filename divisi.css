@@ -77,6 +77,12 @@ font-size:.68rem;font-weight:800;letter-spacing:.12em;padding:4px 11px;border-ra
 .others a{padding:9px 18px;border-radius:99px;background:#ffffffc8;color:var(--ink);text-decoration:none;font-weight:700;font-size:.82rem;transition:.3s;box-shadow:0 4px 14px #b9c9e544}
 .others a:hover,.others a.on{background:var(--blue);transform:translateY(-3px)}
 footer{position:relative;z-index:1;text-align:center;padding:30px 20px;background:#ffffffa0}
+.bgm-float{position:fixed;left:20px;bottom:22px;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:3px solid #fff;background:linear-gradient(135deg,#ffb6c1,#cdb4db);color:#4a3a66;font-weight:800;font-size:.8rem;cursor:pointer;box-shadow:0 10px 26px #c89ec966;transition:.3s}
+.bgm-float:hover{transform:translateY(-4px) scale(1.06)}
+.bgm-float.playing{background:linear-gradient(135deg,#bde0c6,#a2d2ff);color:#244170}
+.bgm-float.playing .bgm-ico{display:inline-block;animation:bgmSpin 2.4s ease-in-out infinite}
+@keyframes bgmSpin{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(12deg) scale(1.18)}}
+@media(max-width:768px){.bgm-float{left:14px;bottom:16px;padding:10px 13px}.bgm-float span:not(.bgm-ico){display:none}}
 
 /* Spotlight Card khusus LEAD agar tampil lebih wah */
 .lead-spotlight{position:relative;max-width:560px;margin:0 auto 44px;padding:30px 28px;border-radius:32px;
