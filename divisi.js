@@ -65,7 +65,7 @@
   <nav><a class="logo" href="index.html"><img src="logo-nav.png" alt="Tune Up"></a>
     <a class="l" href="index.html#lead">← KEMBALI</a><a class="l" href="index.html#fown">FOWN</a><a class="l" href="index.html#daftar">DAFTAR</a>${adminNav}</nav>
   <main>
-    <header><small>STRUKTUR DIVISI · TUNE UP · RHYTHM</small><h1>${esc(d.icon)} ${esc(d.title)}</h1><p>${esc(d.description)}</p></header>
+    <header><small>STRUKTUR DIVISI · TUNE UP · RHYTHM</small><h1><span class="dv-ico">${esc(d.icon)}</span>${esc(d.title)}</h1><p>${esc(d.description)}</p></header>
     ${leadSpotlight}
     ${members.length ? `<div class="sec-divider">✦ ANGGOTA ${esc(d.title)} ✦</div><div class="team-grid">${cards}</div>` : ''}
     <div class="others">${links}</div>

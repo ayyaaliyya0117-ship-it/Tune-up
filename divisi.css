@@ -17,6 +17,7 @@ header{text-align:center;margin-bottom:42px}
 header small{letter-spacing:.32em;font-weight:700;opacity:.7;font-size:.75rem}
 header h1{font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.12em;margin:8px 0;
 background:linear-gradient(90deg,#6cb4f0,#f08fb5,#a58de0,#6cc9a0);-webkit-background-clip:text;color:transparent}
+header h1 .dv-ico{background:none;-webkit-background-clip:initial;color:initial;-webkit-text-fill-color:initial;margin-right:6px}
 header p{max-width:640px;margin:10px auto 0;background:#ffffffc4;padding:14px 22px;border-radius:20px;box-shadow:0 8px 26px #b9c9e533;font-size:.95rem}
 
 /* Team Grid (tanpa garis relasi, nyaman di desktop & mobile) */

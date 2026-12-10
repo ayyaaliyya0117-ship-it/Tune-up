@@ -148,7 +148,7 @@
       <button type="button" class="dv-back" id="dvBackBtn">← Kembali ke Beranda</button>
       <div class="dv-head">
         <small>STRUKTUR DIVISI · ${esc(st.site_title || 'TUNE UP')} · ${esc(st.base_name || 'RHYTHM')}</small>
-        <h1>${esc(d.icon)} ${esc(d.title)}</h1>
+        <h1><span class="dv-ico">${esc(d.icon)}</span>${esc(d.title)}</h1>
         <p>${esc(d.description)}</p>
       </div>
       <div class="lead-spotlight${leadLow === 'nonaktif' ? ' is-nonaktif' : ''}">
