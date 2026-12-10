@@ -184,8 +184,7 @@
       <div class="bgm-gate-card">
         <img src="logo-nav.png" alt="Tune Up" class="bgm-gate-logo">
         <p class="bgm-gate-sub">Different voices, different stories, one rhythm.</p>
-        <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Masuk ke TUNE UP</button>
-        <button type="button" class="bgm-gate-mute" id="bgmGateMute">Masuk tanpa musik</button>
+        <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Lihat Website Tune Up</button>
       </div>`;
     document.body.appendChild(gate);
     const closeGate = () => {
@@ -194,10 +193,6 @@
     };
     document.getElementById('bgmGateGo').addEventListener('click', () => {
       startBgm();
-      closeGate();
-    });
-    document.getElementById('bgmGateMute').addEventListener('click', () => {
-      stopBgm();
       closeGate();
     });
   }

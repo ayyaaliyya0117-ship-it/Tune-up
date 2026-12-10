@@ -1689,26 +1689,27 @@
             pointer-events: none;
         }
         .bgm-gate-card {
-            background: #ffffffdf;
-            border: 2.5px solid #fff;
+            background: linear-gradient(145deg, #6f9fe0, #9a8fe0 55%, #d79bd0);
+            border: 2.5px solid #ffffffbb;
             border-radius: 30px;
             padding: 36px 28px;
-            max-width: 380px;
+            max-width: 390px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 22px 60px #8ca8dc55;
+            color: #fff;
+            box-shadow: 0 22px 60px #788fd466;
         }
         .bgm-gate-logo {
-            width: min(240px, 80%);
+            width: min(250px, 84%);
             height: auto;
             margin-bottom: 12px;
-            filter: drop-shadow(0 6px 14px #6f9fe066);
+            filter: drop-shadow(0 6px 16px #3a528a88);
         }
         .bgm-gate-sub {
             font-size: .88rem;
             font-style: italic;
-            opacity: .78;
-            margin-bottom: 22px;
+            color: #ffffffeb;
+            margin-bottom: 24px;
         }
         .bgm-gate-go {
             width: 100%;
@@ -1719,24 +1720,14 @@
             font-weight: 800;
             font-size: .95rem;
             letter-spacing: .04em;
-            color: #fff;
-            background: linear-gradient(100deg, #6cb4f0, #a58de0 55%, #f08fb5);
-            box-shadow: 0 10px 24px #8ea4f066;
+            color: #4a5a7a;
+            background: #ffffffeb;
+            box-shadow: 0 10px 24px #3f558f44;
             transition: .25s;
         }
         .bgm-gate-go:hover {
+            background: #fff;
             transform: translateY(-2px) scale(1.03);
-        }
-        .bgm-gate-mute {
-            margin-top: 12px;
-            background: none;
-            border: 0;
-            cursor: pointer;
-            color: var(--ink);
-            opacity: .6;
-            font-size: .78rem;
-            font-weight: 600;
-            text-decoration: underline;
         }
         nav a.nav-admin {
             background: #ffffff38;
@@ -1849,7 +1840,7 @@
     <script src="config.js?v=3"></script>
     <script src="supabase-client.js?v=3"></script>
     <script src="app.js?v=8"></script>
-    <script src="music.js?v=6"></script>
+    <script src="music.js?v=7"></script>
 </body>
 
 </html>
