@@ -101,7 +101,7 @@
       </div>`;
     }).join('')}</div>`).join('');
 
-  // Admin Divisi (tampilkan Logo Divisi, Lead tampil wah di halaman anggota)
+  // Admin Divisi (tampilkan Logo Divisi, klik Lihat Anggota buka view tanpa reload agar musik tidak putus!)
   const leadBgs = ['#8ec2f5', '#f4a0b8', '#b8a0d2', '#8fcfa5', '#f0cf74', '#8ec2f5'];
   document.getElementById('leadsGrid').innerHTML = data.divisions.map((d, i) => {
     const img = d.logo_path ? `<img src="${esc(d.logo_path)}" alt="${esc(d.title)}" onerror="this.remove()">` : '';
@@ -110,9 +110,98 @@
       <div class="lname" style="margin-top:12px">${esc(d.title)}</div>
       <div class="lrole">PDN · ${esc(d.code)}</div>
       <p class="ldiv-desc">${esc(d.description || '')}</p>
-      <a class="lbtn" href="${esc(d.page_file)}">Lihat Anggota →</a>
+      <a class="lbtn" href="#div-${esc(d.slug)}" data-div-slug="${esc(d.slug)}">Lihat Anggota →</a>
     </div>`;
   }).join('');
+
+  const mainEl = document.querySelector('main');
+  const divView = document.getElementById('divView');
+
+  function openDivision(slug, pushHash = true) {
+    const d = data.divisions.find(x => x.slug === slug);
+    if (!d || !divView) return;
+    const members = data.division_members.filter(m => Number(m.division_id) === Number(d.id));
+    const bgs = ['#8ec2f5', '#f4a0b8', '#b8a0d2', '#8fcfa5', '#f0cf74'];
+    const short = d.title.replace(' DIVISION', '').replace(' TEAM', '');
+    const leadLow = String(d.lead_status || 'Aktif').toLowerCase().replace('-', '');
+    const leadIni = (d.lead_name || '?')[0].toUpperCase();
+    const leadImg = d.lead_photo ? `<img src="${esc(d.lead_photo)}" alt="${esc(d.lead_name)}" onerror="this.remove()">` : '';
+
+    const cards = members.map((m, i) => {
+      const ini = (m.name || '?')[0].toUpperCase();
+      const img = m.photo_path ? `<img src="${esc(m.photo_path)}" alt="${esc(m.name)}" onerror="this.remove()">` : '';
+      const non = String(m.status || 'Aktif').toLowerCase().replace('-', '') === 'nonaktif';
+      return `<div class="member-card${non ? ' is-nonaktif' : ''}">
+        <div class="avatar-wrap">
+          <div class="shape-bg"></div>
+          <div class="avatar" style="--av-bg:${bgs[(i + 1) % 5]}">${esc(ini)}${img}</div>
+        </div>
+        <div class="m-role">${esc(m.role_label || 'ANGGOTA ' + short)}</div>
+        <div class="m-name">${esc(m.name)}</div>
+        <div class="m-code">${esc(d.code)} · ${esc(short)}</div>
+        ${statusPill(m.status)}
+      </div>`;
+    }).join('');
+
+    divView.className = 'active div-' + d.slug;
+    divView.innerHTML = `
+      <button type="button" class="dv-back" id="dvBackBtn">← Kembali ke Beranda</button>
+      <div class="dv-head">
+        <small>STRUKTUR DIVISI · ${esc(st.site_title || 'TUNE UP')} · ${esc(st.base_name || 'RHYTHM')}</small>
+        <h1>${esc(d.icon)} ${esc(d.title)}</h1>
+        <p>${esc(d.description)}</p>
+      </div>
+      <div class="lead-spotlight${leadLow === 'nonaktif' ? ' is-nonaktif' : ''}">
+        <div class="avatar-wrap">
+          <div class="shape-bg"></div>
+          <span class="lead-tag">★ LEAD</span>
+          <div class="avatar" style="--av-bg:${bgs[0]}">${esc(leadIni)}${leadImg}</div>
+        </div>
+        <div class="lead-info">
+          <div class="lead-crown">👑 LEAD ${esc(short)}</div>
+          <div class="m-name">${esc(d.lead_name)}</div>
+          <div class="m-role">Pemimpin ${esc(d.title)}</div>
+          <div class="lead-meta">
+            <span class="m-code">${esc(d.code)} · ${esc(short)}</span>
+            ${statusPill(d.lead_status)}
+          </div>
+        </div>
+      </div>
+      ${members.length ? `<div class="sec-divider">✦ ANGGOTA ${esc(d.title)} ✦</div><div class="team-grid">${cards}</div>` : ''}
+      <div class="others">${data.divisions.map(v =>
+        `<button type="button" class="${v.slug === d.slug ? 'on' : ''}" data-div-slug="${esc(v.slug)}">${esc(v.icon)} ${esc(v.title)}</button>`
+      ).join('')}</div>`;
+
+    mainEl.style.display = 'none';
+    if (pushHash && location.hash !== '#div-' + d.slug) location.hash = 'div-' + d.slug;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    document.getElementById('dvBackBtn')?.addEventListener('click', () => {
+      closeDivision();
+      location.hash = 'lead';
+    });
+    divView.querySelectorAll('[data-div-slug]').forEach(btn => btn.addEventListener('click', () => openDivision(btn.dataset.divSlug, true)));
+  }
+
+  function closeDivision() {
+    if (!divView) return;
+    divView.className = '';
+    divView.innerHTML = '';
+    mainEl.style.display = '';
+  }
+
+  document.querySelectorAll('#leadsGrid [data-div-slug]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    openDivision(a.dataset.divSlug, true);
+  }));
+
+  function handleHash() {
+    const m = location.hash.match(/^#div-([a-z0-9_-]+)$/i);
+    if (m) openDivision(m[1], false);
+    else closeDivision();
+  }
+  window.addEventListener('hashchange', handleHash);
+  handleHash();
 
   // Update Bulanan (tampil judul dulu, isi dibuka lewat dropdown)
   document.getElementById('updatesGrid').innerHTML = data.updates.map(u => {
