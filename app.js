@@ -4,8 +4,11 @@
   const st = data.settings;
 
   // Hero & Meta
-  document.title = `${st.site_title || 'TUNE UP'} — Squad ${st.base_name || 'RHYTHM'}`;
-  document.getElementById('heroTitle').textContent = st.site_title || 'TUNE UP';
+  const titleText = st.site_title || 'TUNE UP';
+  document.title = `${titleText} — Squad ${st.base_name || 'RHYTHM'}`;
+  document.getElementById('heroTitle').innerHTML = [...titleText].map((ch, idx) =>
+    ch === ' ' ? `<span class="hl-sp">&nbsp;</span>` : `<span class="hl" style="--i:${idx}">${esc(ch)}</span>`
+  ).join('');
   document.getElementById('heroTag').textContent = st.tagline || '';
   const heroBase = document.getElementById('heroBase');
   heroBase.textContent = st.base_name || 'RHYTHM';
