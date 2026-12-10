@@ -1,112 +1,132 @@
-// Melodi latar instrumental lembut, lucu & ceria (Pop Pastel Music Box) — Web Audio API
+// Melodi latar instrumental lembut, lucu, ceria & mengalir halus (Web Audio lookahead scheduler)
 (function () {
   if (location.pathname.toLowerCase().includes('admin')) return;
-  let ctx = null, playing = false, timer = null, master = null;
+  let ctx = null, playing = false, rafTimer = null, master = null, dest = null;
   let step = Number(sessionStorage.getItem('tuneup_bgm_step') || 0);
+  let nextTime = 0;
   let userMuted = sessionStorage.getItem('tuneup_bgm_muted') === '1';
   const wasPlaying = sessionStorage.getItem('tuneup_bgm_playing') === '1';
 
-  // Frekuensi nada (C Major / Pastel Pop — lembut & ceria)
+  const STEP_SEC = 0.27; // ~111 BPM, ringan & ceria
+
   const N = {
+    C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00,
     C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
     C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50,
   };
 
-  // Melodi 32 ketukan (looping halus, riang & dreamy)
-  const MELODY = [
-    'E5', null, 'G5', 'A5', 'G5', null, 'E5', 'D5',
-    'C5', null, 'D5', 'E5', 'G5', null, 'E5', null,
-    'A5', null, 'G5', 'E5', 'F5', null, 'E5', 'D5',
-    'E5', 'G5', 'A5', 'G5', 'E5', null, 'D5', null,
-    'C5', 'E5', 'G5', null, 'A5', 'G5', 'E5', null,
-    'F5', 'A5', 'G5', 'E5', 'D5', null, 'E5', null,
-    'G5', null, 'A5', 'C6', 'B5', 'A5', 'G5', 'E5',
-    'D5', 'E5', 'G5', 'E5', 'C5', null, null, null,
+  // 4 bar x 8 ketukan = 32 ketukan (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+  const PROG = [
+    { bass: 'C3', pad: ['C4', 'E4', 'G4', 'B4'], arp: ['C4', 'G4', 'B4', 'E5', 'G4', 'B4', 'E5', 'G4'] },
+    { bass: 'A3', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A3', 'E4', 'G4', 'C5', 'E4', 'G4', 'C5', 'E4'] },
+    { bass: 'F3', pad: ['F3', 'A3', 'C4', 'E4'], arp: ['F3', 'C4', 'E4', 'A4', 'C4', 'E4', 'A4', 'C4'] },
+    { bass: 'G3', pad: ['G3', 'B4', 'D4', 'E4'], arp: ['G3', 'D4', 'E4', 'B4', 'D4', 'E4', 'G4', 'D4'] },
   ];
 
-  // Akor lembut berganti tiap 8 ketukan: Cmaj7 -> Am7 -> Fmaj7 -> G6
-  const CHORDS = [
-    ['C4', 'E4', 'G4', 'B4'],
-    ['A4', 'C5', 'E5'],
-    ['F4', 'A4', 'C5', 'E5'],
-    ['G4', 'B4', 'D5', 'E5'],
+  // Melodi utama ceria & lucu (dengan sustain panjang sehingga menyambung halus)
+  const MELODY = [
+    ['E5', 2], null, ['G5', 1], ['A5', 1], ['G5', 2], null, ['E5', 1], ['D5', 1],
+    ['C5', 2], null, ['D5', 1], ['E5', 1], ['G5', 3], null, null, ['E5', 1],
+    ['A5', 2], null, ['G5', 1], ['E5', 1], ['F5', 2], null, ['E5', 1], ['D5', 1],
+    ['E5', 1], ['G5', 1], ['A5', 1], ['G5', 1], ['E5', 2], null, ['D5', 2], null,
+    ['C5', 1], ['E5', 1], ['G5', 2], null, ['A5', 1], ['G5', 1], ['E5', 2], null,
+    ['F5', 1], ['A5', 1], ['G5', 1], ['E5', 1], ['D5', 2], null, ['E5', 2], null,
+    ['G5', 2], null, ['A5', 1], ['C6', 1], ['B5', 1], ['A5', 1], ['G5', 1], ['E5', 1],
+    ['D5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['C5', 4], null, null, null,
   ];
 
   function ensureCtx() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 2600;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2200;
+      lp.Q.value = 0.7;
       master = ctx.createGain();
-      master.gain.value = 0.22;
-      filter.connect(master);
+      master.gain.value = 0.24;
+      lp.connect(master);
       master.connect(ctx.destination);
-      ctx._dest = filter;
+      dest = lp;
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   }
 
-  // Suara music-box / kalimba lucu
-  function playBell(freq, dur, vol = 0.28) {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
+  // Melodi celesta / piano pastel bersustain (legato, tidak tajam)
+  function playLead(freq, at, dur) {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
     const g = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
     const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.14, now);
-    g2.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.6);
-
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.018);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-
-    osc.connect(g);
-    osc2.connect(g2);
-    g2.connect(g);
-    g.connect(ctx._dest);
-
-    osc.start(now); osc2.start(now);
-    osc.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05);
+    o1.type = 'sine'; o1.frequency.setValueAtTime(freq, at);
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, at);
+    g2.gain.setValueAtTime(0.09, at);
+    g2.gain.exponentialRampToValueAtTime(0.001, at + dur * 0.7);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(0.24, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur + 0.45);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
+    o1.start(at); o2.start(at);
+    o1.stop(at + dur + 0.5); o2.stop(at + dur + 0.5);
   }
 
-  // Pad akor pastel super lembut
-  function playChord(notes, dur) {
-    const now = ctx.currentTime;
-    notes.forEach(name => {
+  // Arpeggio lembut yang terus mengalir di latar
+  function playArp(freq, at) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(0.075, at + 0.035);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.85);
+    o.connect(g); g.connect(dest);
+    o.start(at); o.stop(at + 0.9);
+  }
+
+  // Pad akor hangat & bass lembut yang overlap halus (tidak pernah hening)
+  function playPad(chord, at, dur) {
+    const all = [chord.bass, ...chord.pad];
+    all.forEach((name, idx) => {
       const freq = N[name];
       if (!freq) return;
-      const osc = ctx.createOscillator();
+      const o = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.06, now + 0.14);
-      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(g);
-      g.connect(ctx._dest);
-      osc.start(now);
-      osc.stop(now + dur + 0.06);
+      o.type = idx === 0 ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(freq, at);
+      const peak = idx === 0 ? 0.11 : 0.042;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.35);
+      g.gain.setValueAtTime(peak * 0.85, at + dur - 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0008, at + dur + 0.45);
+      o.connect(g); g.connect(dest);
+      o.start(at); o.stop(at + dur + 0.5);
     });
   }
 
-  function tick() {
-    if (!playing) return;
-    const note = MELODY[step % MELODY.length];
-    if (note && N[note]) playBell(N[note], 0.62, 0.28);
-    if (step % 8 === 0) {
-      const ch = CHORDS[Math.floor((step % 32) / 8)];
-      playChord(ch, 2.2);
+  function scheduleStep(s, at) {
+    const barIdx = Math.floor((s % 32) / 8);
+    const beatInBar = s % 8;
+    const ch = PROG[barIdx];
+
+    if (beatInBar === 0) playPad(ch, at, STEP_SEC * 8);
+
+    const arpNote = ch.arp[beatInBar];
+    if (arpNote && N[arpNote]) playArp(N[arpNote], at);
+
+    const mel = MELODY[s % MELODY.length];
+    if (mel && N[mel[0]]) playLead(N[mel[0]], at, STEP_SEC * mel[1]);
+  }
+
+  function scheduler() {
+    if (!playing || !ctx) return;
+    // Jadwalkan 0.25 detik ke depan di hardware audio clock (anti stutter saat scroll!)
+    while (nextTime < ctx.currentTime + 0.25) {
+      scheduleStep(step, nextTime);
+      nextTime += STEP_SEC;
+      step = (step + 1) % MELODY.length;
+      sessionStorage.setItem('tuneup_bgm_step', String(step));
     }
-    step = (step + 1) % MELODY.length;
-    sessionStorage.setItem('tuneup_bgm_step', String(step));
+    rafTimer = setTimeout(scheduler, 60);
   }
 
   function updateBtn() {
@@ -126,8 +146,8 @@
     userMuted = false;
     sessionStorage.setItem('tuneup_bgm_muted', '0');
     sessionStorage.setItem('tuneup_bgm_playing', '1');
-    tick();
-    timer = setInterval(tick, 285); // ~105 BPM (ceria & santai)
+    nextTime = ctx.currentTime + 0.05;
+    scheduler();
     updateBtn();
   }
 
@@ -136,7 +156,7 @@
     userMuted = true;
     sessionStorage.setItem('tuneup_bgm_muted', '1');
     sessionStorage.setItem('tuneup_bgm_playing', '0');
-    if (timer) { clearInterval(timer); timer = null; }
+    if (rafTimer) { clearTimeout(rafTimer); rafTimer = null; }
     updateBtn();
   }
 
@@ -157,8 +177,6 @@
 
   function init() {
     mountBtn();
-
-    // Jika sebelumnya sudah menyala di halaman lain, langsung lanjutkan setelah ctx.resume() selesai
     if (wasPlaying && !userMuted) {
       try {
         ensureCtx();
@@ -168,7 +186,6 @@
       } catch (_) {}
     }
 
-    // Fallback: otomatis mulai/lanjut pada interaksi pertama di halaman baru (kecuali sedang di-mute)
     const autoStart = () => {
       if (!userMuted && !playing) startBgm();
       window.removeEventListener('pointerdown', autoStart);
