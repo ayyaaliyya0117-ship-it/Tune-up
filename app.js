@@ -314,36 +314,51 @@
     navLinks.classList.remove('open'); navToggle.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false');
   }));
 
-  // Animasi ketikan (typewriter) untuk quote Story saat masuk layar
+  // Animasi ketikan (typewriter) berulang tiap 6 detik jeda untuk quote Story
+  let twTimer = null;
+  function stopTypewriter(el) {
+    if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+    if (el) el.dataset.typing = '';
+  }
   function startTypewriter(el) {
-    if (!el || el.dataset.typed) return;
-    el.dataset.typed = '1';
+    if (!el || el.dataset.typing === '1') return;
+    el.dataset.typing = '1';
     const text = el.dataset.fullQuote || '';
     const chars = [...text];
-    let i = 0;
-    const span = document.createElement('span');
-    const cur = document.createElement('span');
-    cur.className = 'tw-cur';
-    el.innerHTML = '';
-    el.appendChild(span);
-    el.appendChild(cur);
-    const stepType = () => {
-      if (i < chars.length) {
-        span.textContent += chars[i++];
-        setTimeout(stepType, chars[i - 1] === ',' || chars[i - 1] === '.' ? 160 : 42);
-      }
+    const runCycle = () => {
+      if (el.dataset.typing !== '1') return;
+      let i = 0;
+      const span = document.createElement('span');
+      const cur = document.createElement('span');
+      cur.className = 'tw-cur';
+      el.innerHTML = '';
+      el.appendChild(span);
+      el.appendChild(cur);
+      const stepType = () => {
+        if (el.dataset.typing !== '1') return;
+        if (i < chars.length) {
+          span.textContent += chars[i++];
+          twTimer = setTimeout(stepType, chars[i - 1] === ',' || chars[i - 1] === '.' ? 160 : 42);
+        } else {
+          // Jeda 6 detik setelah selesai, lalu mulai mengetik ulang
+          twTimer = setTimeout(runCycle, 6000);
+        }
+      };
+      twTimer = setTimeout(stepType, 350);
     };
-    setTimeout(stepType, 350);
+    runCycle();
   }
 
-  // Reveal animasi: Story muncul pelan per part setelah benar-benar discroll
+  // Reveal animasi: Story selalu berjalan ulang setiap kali masuk layar (scroll atas maupun bawah)
   const storyIo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) {
       e.target.classList.add('show');
       if (e.target.id === 'quoteText') startTypewriter(e.target);
-      storyIo.unobserve(e.target);
+    } else {
+      e.target.classList.remove('show');
+      if (e.target.id === 'quoteText') stopTypewriter(e.target);
     }
-  }), { threshold: .35, rootMargin: '0px 0px -12% 0px' });
+  }), { threshold: .28, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('#story .step.reveal, #story .quote.reveal, #story .closing.reveal').forEach(el => storyIo.observe(el));
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
