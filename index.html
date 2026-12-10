@@ -1672,6 +1672,72 @@
         @keyframes twBlink {
             50% { opacity: 0 }
         }
+        .bgm-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: linear-gradient(155deg, rgba(226, 242, 255, .94), rgba(244, 232, 252, .94) 50%, rgba(232, 249, 239, .94));
+            backdrop-filter: blur(14px);
+            transition: opacity .38s ease, transform .38s ease;
+        }
+        .bgm-gate.hide {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+        .bgm-gate-card {
+            background: #ffffffdf;
+            border: 2.5px solid #fff;
+            border-radius: 30px;
+            padding: 36px 28px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 22px 60px #8ca8dc55;
+        }
+        .bgm-gate-logo {
+            width: min(240px, 80%);
+            height: auto;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 6px 14px #6f9fe066);
+        }
+        .bgm-gate-sub {
+            font-size: .88rem;
+            font-style: italic;
+            opacity: .78;
+            margin-bottom: 22px;
+        }
+        .bgm-gate-go {
+            width: 100%;
+            border: 0;
+            cursor: pointer;
+            padding: 13px 22px;
+            border-radius: 99px;
+            font-weight: 800;
+            font-size: .95rem;
+            letter-spacing: .04em;
+            color: #fff;
+            background: linear-gradient(100deg, #6cb4f0, #a58de0 55%, #f08fb5);
+            box-shadow: 0 10px 24px #8ea4f066;
+            transition: .25s;
+        }
+        .bgm-gate-go:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        .bgm-gate-mute {
+            margin-top: 12px;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            color: var(--ink);
+            opacity: .6;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: underline;
+        }
         nav a.nav-admin {
             background: #ffffff38;
             border: 1.5px solid #ffffff99;
@@ -1783,7 +1849,7 @@
     <script src="config.js?v=3"></script>
     <script src="supabase-client.js?v=3"></script>
     <script src="app.js?v=8"></script>
-    <script src="music.js?v=5"></script>
+    <script src="music.js?v=6"></script>
 </body>
 
 </html>

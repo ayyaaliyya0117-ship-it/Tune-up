@@ -175,32 +175,54 @@
   }
   window.mountBgmBtn = mountBtn;
 
+  function showWelcomeGate() {
+    if (document.getElementById('bgmGate') || playing || userMuted) return;
+    const gate = document.createElement('div');
+    gate.id = 'bgmGate';
+    gate.className = 'bgm-gate';
+    gate.innerHTML = `
+      <div class="bgm-gate-card">
+        <img src="logo-nav.png" alt="Tune Up" class="bgm-gate-logo">
+        <p class="bgm-gate-sub">Different voices, different stories, one rhythm.</p>
+        <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Masuk ke TUNE UP</button>
+        <button type="button" class="bgm-gate-mute" id="bgmGateMute">Masuk tanpa musik</button>
+      </div>`;
+    document.body.appendChild(gate);
+    const closeGate = () => {
+      gate.classList.add('hide');
+      setTimeout(() => gate.remove(), 380);
+    };
+    document.getElementById('bgmGateGo').addEventListener('click', () => {
+      startBgm();
+      closeGate();
+    });
+    document.getElementById('bgmGateMute').addEventListener('click', () => {
+      stopBgm();
+      closeGate();
+    });
+  }
+
   function init() {
     mountBtn();
-    // Langsung coba putar otomatis begitu halaman dibuka (tanpa perlu klik dulu jika browser mengizinkan)
-    if (!userMuted) {
-      try {
-        ensureCtx();
-        const tryStart = () => { if (ctx && ctx.state === 'running' && !userMuted && !playing) startBgm(); };
-        if (ctx.state === 'running') tryStart();
-        else ctx.resume().then(tryStart).catch(() => {});
-      } catch (_) {}
-    }
-
-    // Jika browser HP memblokir autoplay sebelum sentuhan pertama, langsung nyalakan begitu layar disentuh/diklik
-    const autoStart = () => {
-      if (!userMuted && !playing) startBgm();
-      if (playing) {
-        window.removeEventListener('pointerdown', autoStart);
-        window.removeEventListener('touchstart', autoStart);
-        window.removeEventListener('click', autoStart);
-        window.removeEventListener('keydown', autoStart);
+    if (userMuted) return;
+    // Coba putar otomatis dulu; kalau browser memblokir autoplay, tampilkan Welcome Screen 1-klik
+    try {
+      ensureCtx();
+      const checkAndStart = () => {
+        if (ctx && ctx.state === 'running' && !userMuted && !playing) {
+          startBgm();
+        } else if (!playing && !userMuted) {
+          showWelcomeGate();
+        }
+      };
+      if (ctx.state === 'running') checkAndStart();
+      else {
+        ctx.resume().then(checkAndStart).catch(() => showWelcomeGate());
+        setTimeout(() => { if (!playing && !userMuted) showWelcomeGate(); }, 280);
       }
-    };
-    window.addEventListener('pointerdown', autoStart, { passive: true });
-    window.addEventListener('touchstart', autoStart, { passive: true });
-    window.addEventListener('click', autoStart, { passive: true });
-    window.addEventListener('keydown', autoStart, { passive: true });
+    } catch (_) {
+      showWelcomeGate();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
