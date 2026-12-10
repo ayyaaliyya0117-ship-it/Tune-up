@@ -119,14 +119,14 @@
 
   function scheduler() {
     if (!playing || !ctx) return;
-    // Jadwalkan 0.25 detik ke depan di hardware audio clock (anti stutter saat scroll!)
-    while (nextTime < ctx.currentTime + 0.25) {
+    // Jadwalkan 0.6 detik ke depan di hardware audio clock agar 100% anti-jeda saat pindah tampilan/scroll
+    while (nextTime < ctx.currentTime + 0.6) {
       scheduleStep(step, nextTime);
       nextTime += STEP_SEC;
       step = (step + 1) % MELODY.length;
       sessionStorage.setItem('tuneup_bgm_step', String(step));
     }
-    rafTimer = setTimeout(scheduler, 60);
+    rafTimer = setTimeout(scheduler, 100);
   }
 
   function updateBtn() {
@@ -177,23 +177,29 @@
 
   function init() {
     mountBtn();
-    if (wasPlaying && !userMuted) {
+    // Langsung coba putar otomatis begitu halaman dibuka (tanpa perlu klik dulu jika browser mengizinkan)
+    if (!userMuted) {
       try {
         ensureCtx();
-        const tryResume = () => { if (ctx && ctx.state === 'running' && !userMuted && !playing) startBgm(); };
-        if (ctx.state === 'running') tryResume();
-        else ctx.resume().then(tryResume).catch(() => {});
+        const tryStart = () => { if (ctx && ctx.state === 'running' && !userMuted && !playing) startBgm(); };
+        if (ctx.state === 'running') tryStart();
+        else ctx.resume().then(tryStart).catch(() => {});
       } catch (_) {}
     }
 
+    // Jika browser HP memblokir autoplay sebelum sentuhan pertama, langsung nyalakan begitu layar disentuh/diklik
     const autoStart = () => {
       if (!userMuted && !playing) startBgm();
-      window.removeEventListener('pointerdown', autoStart);
-      window.removeEventListener('touchstart', autoStart);
-      window.removeEventListener('keydown', autoStart);
+      if (playing) {
+        window.removeEventListener('pointerdown', autoStart);
+        window.removeEventListener('touchstart', autoStart);
+        window.removeEventListener('click', autoStart);
+        window.removeEventListener('keydown', autoStart);
+      }
     };
     window.addEventListener('pointerdown', autoStart, { passive: true });
     window.addEventListener('touchstart', autoStart, { passive: true });
+    window.addEventListener('click', autoStart, { passive: true });
     window.addEventListener('keydown', autoStart, { passive: true });
   }
 
