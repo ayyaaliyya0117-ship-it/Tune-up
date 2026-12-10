@@ -158,21 +158,25 @@
   function init() {
     mountBtn();
 
-    // Jika sebelumnya sudah menyala di halaman lain, coba langsung lanjutkan
+    // Jika sebelumnya sudah menyala di halaman lain, langsung lanjutkan setelah ctx.resume() selesai
     if (wasPlaying && !userMuted) {
       try {
         ensureCtx();
-        if (ctx.state === 'running') startBgm();
+        const tryResume = () => { if (ctx && ctx.state === 'running' && !userMuted && !playing) startBgm(); };
+        if (ctx.state === 'running') tryResume();
+        else ctx.resume().then(tryResume).catch(() => {});
       } catch (_) {}
     }
 
-    // Otomatis mulai/lanjut memutar saat interaksi pertama pengunjung (kecuali sedang di-mute)
+    // Fallback: otomatis mulai/lanjut pada interaksi pertama di halaman baru (kecuali sedang di-mute)
     const autoStart = () => {
       if (!userMuted && !playing) startBgm();
       window.removeEventListener('pointerdown', autoStart);
+      window.removeEventListener('touchstart', autoStart);
       window.removeEventListener('keydown', autoStart);
     };
     window.addEventListener('pointerdown', autoStart, { passive: true });
+    window.addEventListener('touchstart', autoStart, { passive: true });
     window.addEventListener('keydown', autoStart, { passive: true });
   }
 
