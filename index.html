@@ -1767,6 +1767,17 @@
         #lead h2 { background: linear-gradient(95deg, #44b587, #5aa4ec); -webkit-background-clip: text; background-clip: text }
         #update h2 { background: linear-gradient(95deg, #e56fa2, #8d74dc); -webkit-background-clip: text; background-clip: text }
         #daftar h2 { background: linear-gradient(95deg, #57a4ec, #9d7ee0 38%, #ee7ea9 72%, #56c49a); -webkit-background-clip: text; background-clip: text }
+        @media(max-width:560px) {
+            .logo-col .chips {
+                flex-wrap: nowrap !important;
+                gap: 4px;
+            }
+            .logo-col .chips span {
+                font-size: .58rem;
+                padding: 4px 6px;
+                border-width: 1.5px;
+            }
+        }
         nav a.nav-admin {
             background: #ffffff38;
             border: 1.5px solid #ffffff99;
