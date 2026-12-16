@@ -175,49 +175,40 @@
   }
   window.mountBgmBtn = mountBtn;
 
-  function showWelcomeGate() {
-    if (document.getElementById('bgmGate') || playing || userMuted) return;
-    const gate = document.createElement('div');
-    gate.id = 'bgmGate';
-    gate.className = 'bgm-gate';
-    gate.innerHTML = `
-      <div class="bgm-gate-card">
-        <img src="logo-nav.png" alt="Tune Up" class="bgm-gate-logo">
-        <p class="bgm-gate-sub">Different voices, different stories, one rhythm.</p>
-        <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Lihat Website Tune Up</button>
-      </div>`;
-    document.body.appendChild(gate);
-    const closeGate = () => {
+  function bindGate(gate) {
+    const go = gate.querySelector('#bgmGateGo');
+    if (!go || go.dataset.bound) return;
+    go.dataset.bound = '1';
+    go.addEventListener('click', () => {
+      startBgm();
+      document.body.classList.remove('gate-open');
       gate.classList.add('hide');
       setTimeout(() => gate.remove(), 380);
-    };
-    document.getElementById('bgmGateGo').addEventListener('click', () => {
-      startBgm();
-      closeGate();
     });
+  }
+
+  function showWelcomeGate() {
+    let gate = document.getElementById('bgmGate');
+    if (!gate) {
+      gate = document.createElement('div');
+      gate.id = 'bgmGate';
+      gate.className = 'bgm-gate';
+      gate.innerHTML = `
+        <div class="bgm-gate-card">
+          <img src="logo-nav.png" alt="Tune Up" class="bgm-gate-logo">
+          <p class="bgm-gate-sub">Different voices, different stories, one rhythm.</p>
+          <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Lihat Website Tune Up</button>
+        </div>`;
+      document.body.appendChild(gate);
+    }
+    document.body.classList.add('gate-open');
+    bindGate(gate);
   }
 
   function init() {
     mountBtn();
-    if (userMuted) return;
-    // Coba putar otomatis dulu; kalau browser memblokir autoplay, tampilkan Welcome Screen 1-klik
-    try {
-      ensureCtx();
-      const checkAndStart = () => {
-        if (ctx && ctx.state === 'running' && !userMuted && !playing) {
-          startBgm();
-        } else if (!playing && !userMuted) {
-          showWelcomeGate();
-        }
-      };
-      if (ctx.state === 'running') checkAndStart();
-      else {
-        ctx.resume().then(checkAndStart).catch(() => showWelcomeGate());
-        setTimeout(() => { if (!playing && !userMuted) showWelcomeGate(); }, 280);
-      }
-    } catch (_) {
-      showWelcomeGate();
-    }
+    // Setiap kali link dibuka, selalu tampilkan layar "Lihat Website Tune Up" terlebih dahulu
+    showWelcomeGate();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

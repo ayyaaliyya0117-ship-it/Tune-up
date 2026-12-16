@@ -1672,6 +1672,9 @@
         @keyframes twBlink {
             50% { opacity: 0 }
         }
+        body.gate-open {
+            overflow: hidden;
+        }
         .bgm-gate {
             position: fixed;
             inset: 0;
@@ -1739,7 +1742,14 @@
     </style>
 </head>
 
-<body>
+<body class="gate-open">
+    <div id="bgmGate" class="bgm-gate">
+        <div class="bgm-gate-card">
+            <img src="logo-nav.png" alt="Tune Up" class="bgm-gate-logo">
+            <p class="bgm-gate-sub">Different voices, different stories, one rhythm.</p>
+            <button type="button" class="bgm-gate-go" id="bgmGateGo">🎵 Lihat Website Tune Up</button>
+        </div>
+    </div>
     <div class="blob b1"></div>
     <div class="blob b2"></div>
     <div class="blob b3"></div>
@@ -1840,7 +1850,7 @@
     <script src="config.js?v=3"></script>
     <script src="supabase-client.js?v=3"></script>
     <script src="app.js?v=8"></script>
-    <script src="music.js?v=7"></script>
+    <script src="music.js?v=8"></script>
 </body>
 
 </html>
