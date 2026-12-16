@@ -123,32 +123,38 @@
             <div class="actions"><button type="submit">Simpan Hero</button></div>
           </form></div>`;
         const chColors = [['ch-blue', 'Baby Blue'], ['ch-pink', 'Soft Pink'], ['ch-lav', 'Lavender'], ['ch-mint', 'Mint'], ['ch-yellow', 'Butter Yellow']];
+        const isImgUrl = v => /^https?:\/\/|^photos\/|\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(String(v || '').trim());
         bodyHtml += `<div class="card"><h2>📡 Kelola Tombol Channel (Atas Footer)</h2>
-          ${(data.channels || []).map(c => `<div class="item-row"><form class="fChannel" data-id="${c.id}">
-            <div class="grid3">
-              <div><label>Ikon / Emoji</label><input type="text" name="icon" value="${esc(c.icon)}" placeholder="📢"></div>
-              <div><label>Nama Channel</label><input type="text" name="name" value="${esc(c.name)}" required></div>
-              <div><label>Warna Tombol</label><select name="color_class">${chColors.map(([v, l]) => `<option value="${v}" ${c.color_class === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-            </div>
-            <div class="grid2">
-              <div><label>Link Channel</label><input type="text" name="url" value="${esc(c.url)}" placeholder="https://t.me/..." required></div>
-              <div><label>Urutan</label><input type="number" name="sort_order" value="${c.sort_order}"></div>
-            </div>
-            <div class="actions">
-              <button type="submit" class="btn-sm">Simpan</button>
-              <button type="button" class="btn-sm btn-pink btnDel" data-tbl="channels" data-id="${c.id}">Hapus</button>
-            </div>
-          </form></div>`).join('')}
+          ${(data.channels || []).map(c => {
+            const hasPhoto = isImgUrl(c.icon);
+            return `<div class="item-row"><form class="fChannel" data-id="${c.id}">
+              <input type="hidden" name="icon_current" value="${esc(c.icon || '')}">
+              <div class="grid3">
+                <div><label>Nama Channel</label><input type="text" name="name" value="${esc(c.name)}" required></div>
+                <div><label>Warna Tombol</label><select name="color_class">${chColors.map(([v, l]) => `<option value="${v}" ${c.color_class === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                <div><label>Urutan</label><input type="number" name="sort_order" value="${c.sort_order}"></div>
+              </div>
+              <div class="grid2">
+                <div><label>Link Channel</label><input type="text" name="url" value="${esc(c.url)}" placeholder="https://t.me/..." required></div>
+                <div><label>Upload Foto Bulat Channel</label><input type="file" name="icon_file" accept="image/*"></div>
+              </div>
+              <div class="actions">
+                ${hasPhoto ? `<img class="thumb" src="${esc(c.icon)}" onerror="this.style.display='none'"><button type="button" class="btn-sm btn-pink btnDelPhoto" data-tbl="channels" data-col="icon" data-id="${c.id}" data-url="${esc(c.icon)}">🗑️ Hapus Foto</button>` : '<span style="font-size:.78rem;opacity:.65">Belum ada foto (upload di atas)</span>'}
+                <button type="submit" class="btn-sm">Simpan</button>
+                <button type="button" class="btn-sm btn-pink btnDel" data-tbl="channels" data-id="${c.id}">Hapus</button>
+              </div>
+            </form></div>`;
+          }).join('')}
           <h3>➕ Tambah Channel Baru</h3>
           <form class="item-row fChannel" data-id="0">
             <div class="grid3">
-              <div><label>Ikon / Emoji</label><input type="text" name="icon" value="📢" placeholder="📢"></div>
               <div><label>Nama Channel</label><input type="text" name="name" placeholder="CH OFC / MENFESS / dll" required></div>
               <div><label>Warna Tombol</label><select name="color_class">${chColors.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+              <div><label>Urutan</label><input type="number" name="sort_order" value="${(data.channels || []).length + 1}"></div>
             </div>
             <div class="grid2">
               <div><label>Link Channel</label><input type="text" name="url" placeholder="https://t.me/..." required></div>
-              <div><label>Urutan</label><input type="number" name="sort_order" value="${(data.channels || []).length + 1}"></div>
+              <div><label>Upload Foto Bulat Channel</label><input type="file" name="icon_file" accept="image/*"></div>
             </div>
             <div class="actions"><button type="submit" class="btn-mint">➕ Tambah Channel</button></div>
           </form></div>`;
@@ -591,11 +597,14 @@
     document.querySelectorAll('.fChannel').forEach(f => f.addEventListener('submit', e => {
       e.preventDefault();
       const id = Number(f.dataset.id), fd = new FormData(f);
-      const row = {
-        icon: fd.get('icon') || '📢', name: fd.get('name'), url: fd.get('url'),
-        color_class: fd.get('color_class') || 'ch-blue', sort_order: Number(fd.get('sort_order') || 1),
-      };
       runAction(async () => {
+        let iconVal = fd.get('icon_current') || '📢';
+        const file = fd.get('icon_file');
+        if (file && file.size > 0) iconVal = await window.uploadPhotoToSupabase(file, 'ch_' + (id || 'new'));
+        const row = {
+          icon: iconVal, name: fd.get('name'), url: fd.get('url'),
+          color_class: fd.get('color_class') || 'ch-blue', sort_order: Number(fd.get('sort_order') || 1),
+        };
         const { error } = id ? await sb.from('channels').update(row).eq('id', id) : await sb.from('channels').insert(row);
         if (error) throw error;
       }, 'Data Channel berhasil disimpan.');

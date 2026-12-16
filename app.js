@@ -19,9 +19,13 @@
   document.getElementById('tgChannel').href = st.telegram_channel_url || 'https://t.me/tuneup_channel';
   const chBar = document.getElementById('chBar');
   if (chBar) {
-    chBar.innerHTML = (data.channels || []).map(c =>
-      `<a class="ch-btn ${esc(c.color_class || 'ch-blue')}" href="${esc(c.url || '#')}" target="_blank" rel="noopener">${esc(c.icon || '')} ${esc(c.name)}</a>`
-    ).join('');
+    const isImg = v => /^https?:\/\/|^photos\/|\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(String(v || '').trim());
+    chBar.innerHTML = (data.channels || []).map(c => {
+      const ico = isImg(c.icon)
+        ? `<img class="ch-ava" src="${esc(c.icon)}" alt="${esc(c.name)}" onerror="this.remove()">`
+        : `<span class="ch-ava-ico">${esc(c.icon || '📢')}</span>`;
+      return `<a class="ch-btn ${esc(c.color_class || 'ch-blue')}" href="${esc(c.url || '#')}" target="_blank" rel="noopener">${ico}<span>${esc(c.name)}</span></a>`;
+    }).join('');
   }
 
   // Filosofi
