@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>TUNE UP — Squad RHYTHM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
          :root {
             --pink: #ffb6c1;
@@ -1731,6 +1734,31 @@
         .bgm-gate-go:hover {
             background: #fff;
             transform: translateY(-2px) scale(1.03);
+        }
+        body {
+            font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+        }
+        h1, h2, h3, .hero h1, .base, .utitle, .mem-title, .base-name, .lname, .name, #divView .dv-head h1, #divView .lead-info .m-name, #divView .m-name, .bgm-gate-go {
+            font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+        }
+        h2 {
+            font-size: clamp(1.65rem, 4vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: .12em;
+            background: linear-gradient(95deg, #5a8fd8, #9b7ede 52%, #e078a8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 3px 8px #9bb5de44);
+        }
+        .card h3, .reg-card h3 {
+            font-weight: 700;
+            letter-spacing: .1em;
+        }
+        .step h3 {
+            font-size: .98rem;
+            font-weight: 700;
+            letter-spacing: .1em;
         }
         nav a.nav-admin {
             background: #ffffff38;
