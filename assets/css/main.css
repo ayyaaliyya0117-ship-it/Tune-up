@@ -1231,7 +1231,7 @@ h2::after {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .reg-card {
@@ -1266,11 +1266,54 @@ h2::after {
   margin-bottom: 18px;
 }
 
-.reg-list {
+.reg-drop-btn {
+  width: 100%;
+  border: 1.5px solid #d7e6fc;
+  cursor: pointer;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #eef6ff, #f6f0ff);
+  color: var(--ink);
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: .92rem;
+  letter-spacing: .03em;
+  transition: .25s;
+}
+
+.reg-drop-btn:hover {
+  background: linear-gradient(105deg, #dff0ff, #eee3ff);
+  border-color: var(--blue);
+}
+
+.reg-drop-btn .reg-arr {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: .9rem;
+  color: var(--deep);
+  box-shadow: 0 3px 8px #5d79a822;
+  transition: transform .25s ease;
+}
+
+.reg-admin.open .reg-drop-btn .reg-arr { transform: rotate(180deg); }
+
+.reg-list {
+  display: none;
   flex-direction: column;
   gap: 10px;
+  margin-top: 12px;
+  animation: fadeIn .25s ease;
 }
+
+.reg-admin.open .reg-list { display: flex; }
 
 .reg-row {
   display: flex;

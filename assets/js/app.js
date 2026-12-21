@@ -267,6 +267,10 @@
         <span class="mem-badge ${anyAdminOpen ? '' : 'closed'}" style="margin:0">${anyAdminOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
       <p class="reg-sub">${nl2br(st.admin_reg_desc || 'Pilih divisi yang sesuai dengan minat dan bakatmu.')}</p>
+      <button type="button" class="reg-drop-btn" id="regDivToggle" aria-expanded="false">
+        <span>🎷 Lihat Daftar Divisi (${data.divisions.length})</span>
+        <span class="reg-arr">▾</span>
+      </button>
       <div class="reg-list">${data.divisions.map(d => {
         const open = Boolean(d.reg_open && d.reg_url);
         return `<div class="reg-row">
@@ -298,6 +302,16 @@
         </div>`;
       }).join('')}</div>
     </div>`;
+
+  const regDivToggle = document.getElementById('regDivToggle');
+  regDivToggle?.addEventListener('click', () => {
+    const card = regDivToggle.closest('.reg-admin');
+    const open = card.classList.toggle('open');
+    regDivToggle.setAttribute('aria-expanded', String(open));
+    regDivToggle.firstElementChild.textContent = open
+      ? `🎷 Tutup Daftar Divisi (${data.divisions.length})`
+      : `🎷 Lihat Daftar Divisi (${data.divisions.length})`;
+  });
 
   // Copy PDN 1 klik
   function copyText(t) {
