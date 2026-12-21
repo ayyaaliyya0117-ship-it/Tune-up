@@ -11,6 +11,7 @@
     tab: 'home',
     divSlug: '',
     upFilter: 'Semua',
+    pdnOpen: {},
     openAdd: null,
     err: '',
   };
@@ -116,6 +117,7 @@
       data,
       divSlug: state.divSlug,
       upFilter: state.upFilter,
+      pdnOpen: state.pdnOpen,
       openAdd: state.openAdd,
       stats: { totalMem, activeFown, openDivCount, openBaseCount },
     };
@@ -239,7 +241,13 @@
       state.upFilter = b.dataset.cat; renderDashboard(true);
     }));
     document.querySelectorAll('.acc-head').forEach(h => h.addEventListener('click', () => {
-      h.closest('.acc-item').classList.toggle('open');
+      const open = h.closest('.acc-item').classList.toggle('open');
+      const pdnCat = h.dataset.pdnToggle;
+      if (pdnCat) {
+        state.pdnOpen[pdnCat] = open;
+        const arr = h.querySelector('.acc-arrow');
+        if (arr) arr.textContent = open ? 'Tutup ▴' : 'Buka ▾';
+      }
     }));
 
     // Live Search
@@ -345,6 +353,7 @@
       runAction(async () => {
         const { error } = id ? await sb.from('pdn_items').update(row).eq('id', id) : await sb.from('pdn_items').insert(row);
         if (error) throw error;
+        state.pdnOpen[row.category] = true;
         state.openAdd = null;
       }, 'PDN disimpan!', e.submitter);
     }));

@@ -359,38 +359,54 @@ window.AdminViews = (function () {
         </div>`;
     },
 
-    // 6. KODE PDN
-    pdn({ data, openAdd }) {
-      const cats = ['FOWN', 'ADMIN', 'MEMBER'];
+    // 6. KODE PDN (Dropdown per kategori: FOWN, Admin Divisi, Member)
+    pdn({ data, openAdd, pdnOpen }) {
+      const cats = [
+        ['FOWN', '🎼', 'FOWN', '#a2d2ff'],
+        ['ADMIN', '🎷', 'ADMIN DIVISI', '#cdb4db'],
+        ['MEMBER', '🎵', 'MEMBER', '#ffb6c1'],
+      ];
       return `
         <div class="page-bar">
           <div>
             <div class="page-title">🎼 Kode PDN</div>
-            <div class="page-sub">Atur daftar kode PDN untuk FOWN, Admin Divisi, dan Member.</div>
+            <div class="page-sub">Klik kategori (FOWN, Admin Divisi, atau Member) untuk membuka daftar kode PDN.</div>
           </div>
           <button type="button" class="btn-sm btn-mint toggleAdd" data-kind="pdn">${openAdd === 'pdn' ? '✕ Tutup Form' : '➕ Tambah PDN'}</button>
         </div>
         <div class="card">
           ${openAdd === 'pdn' ? `
           <form class="add-box grid-pdn fPdn" data-id="0">
-            <div><label>Kategori</label><select name="category">${cats.map(c => `<option>${c}</option>`).join('')}</select></div>
+            <div><label>Kategori</label><select name="category">${cats.map(([val, , lbl]) => `<option value="${val}">${lbl}</option>`).join('')}</select></div>
             <div><label>Kode PDN</label><input type="text" name="code" required></div>
             <div><label>Keterangan</label><input type="text" name="label"></div>
             <div><label>Urutan</label><input type="number" name="sort_order" value="10"></div>
             <button type="submit" class="btn-mint btn-sm">Tambah</button>
           </form>` : ''}
-          ${cats.map(cat => {
+          ${cats.map(([cat, ico, title, dotColor]) => {
             const items = data.pdn.filter(p => p.category === cat);
-            return `<h3>${cat === 'FOWN' ? '🎼 FOWN' : cat === 'ADMIN' ? '🎷 ADMIN' : '🎵 MEMBER'}</h3>
-              ${items.map(p => `<div class="item-row" style="padding:10px 12px;margin-bottom:8px">
-                <form class="grid-pdn fPdn" data-id="${p.id}">
-                  <div><label>Kategori</label><select name="category">${cats.map(c => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-                  <div><label>Kode</label><input type="text" name="code" value="${esc(p.code)}" required></div>
-                  <div><label>Keterangan</label><input type="text" name="label" value="${esc(p.label)}"></div>
-                  <div><label>Urutan</label><input type="number" name="sort_order" value="${p.sort_order}"></div>
-                  <div style="display:flex;gap:6px"><button type="submit" class="btn-sm">💾</button><button type="button" class="btn-sm btn-pink btnDel" data-tbl="pdn_items" data-id="${p.id}">🗑️</button></div>
-                </form>
-              </div>`).join('')}`;
+            const isOpen = Boolean(pdnOpen && pdnOpen[cat]);
+            return `<div class="acc-item${isOpen ? ' open' : ''}">
+              <div class="acc-head" data-pdn-toggle="${cat}">
+                <div class="acc-title">
+                  <span class="acc-dot" style="background:${dotColor}"></span>
+                  <span>${ico} ${title}</span>
+                  <span class="pill-cat">${items.length} kode</span>
+                </div>
+                <span class="acc-arrow" style="font-size:.78rem;color:var(--muted);font-weight:800">${isOpen ? 'Tutup ▴' : 'Buka ▾'}</span>
+              </div>
+              <div class="acc-body" style="padding-top:12px">
+                ${items.length ? items.map(p => `<div class="item-row" style="padding:10px 12px;margin-bottom:8px">
+                  <form class="grid-pdn fPdn" data-id="${p.id}">
+                    <div><label>Kategori</label><select name="category">${cats.map(([val, , lbl]) => `<option value="${val}" ${p.category === val ? 'selected' : ''}>${lbl}</option>`).join('')}</select></div>
+                    <div><label>Kode</label><input type="text" name="code" value="${esc(p.code)}" required></div>
+                    <div><label>Keterangan</label><input type="text" name="label" value="${esc(p.label)}"></div>
+                    <div><label>Urutan</label><input type="number" name="sort_order" value="${p.sort_order}"></div>
+                    <div style="display:flex;gap:6px"><button type="submit" class="btn-sm">💾</button><button type="button" class="btn-sm btn-pink btnDel" data-tbl="pdn_items" data-id="${p.id}">🗑️</button></div>
+                  </form>
+                </div>`).join('') : '<p class="sub-txt" style="margin:0">Belum ada kode PDN di kategori ini.</p>'}
+              </div>
+            </div>`;
           }).join('')}
         </div>`;
     },
