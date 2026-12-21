@@ -68,18 +68,42 @@
   const pdnBy = { FOWN: [], ADMIN: [], MEMBER: [] };
   data.pdn.forEach(p => { if (pdnBy[p.category]) pdnBy[p.category].push(p); });
   document.getElementById('pdnCards').innerHTML = `
-    <div class="card c1 reveal">
-      <div class="card-head"><h3><span class="card-ico">🎼</span> FOWN</h3><span class="copy-hint">Klik PDN 📋</span></div>
-      <ul>${pdnBy.FOWN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
+    <div class="card c1 pdn-acc reveal">
+      <button type="button" class="pdn-toggle" aria-expanded="false">
+        <span class="pdn-title"><span class="card-ico">🎼</span><span>FOWN</span></span>
+        <span class="pdn-right"><span class="pdn-cnt">${pdnBy.FOWN.length} PDN</span><span class="pdn-arr">▾</span></span>
+      </button>
+      <div class="pdn-body">
+        <div class="pdn-subbar"><span class="copy-hint">Klik PDN 📋</span></div>
+        <ul>${pdnBy.FOWN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
+      </div>
     </div>
-    <div class="card c2 reveal delay2">
-      <div class="card-head"><h3><span class="card-ico">🎷</span> ADMIN</h3><span class="copy-hint">Klik PDN 📋</span></div>
-      <ul>${pdnBy.ADMIN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
+    <div class="card c2 pdn-acc reveal delay2">
+      <button type="button" class="pdn-toggle" aria-expanded="false">
+        <span class="pdn-title"><span class="card-ico">🎷</span><span>ADMIN DIVISI</span></span>
+        <span class="pdn-right"><span class="pdn-cnt">${pdnBy.ADMIN.length} PDN</span><span class="pdn-arr">▾</span></span>
+      </button>
+      <div class="pdn-body">
+        <div class="pdn-subbar"><span class="copy-hint">Klik PDN 📋</span></div>
+        <ul>${pdnBy.ADMIN.map(p => `<li><b>${esc(p.code)}</b><span class="pdn-lbl">${esc(p.label)}</span></li>`).join('')}</ul>
+      </div>
     </div>
-    <div class="card c3 wide reveal">
-      <div class="card-head"><h3><span class="card-ico">🎵</span> MEMBER</h3><span class="copy-hint">Klik PDN member untuk salin 📋</span></div>
-      <div class="note">${pdnBy.MEMBER.map(p => `<span class="cp">${esc(p.code)}</span>`).join('')}</div>
+    <div class="card c3 wide pdn-acc reveal">
+      <button type="button" class="pdn-toggle" aria-expanded="false">
+        <span class="pdn-title"><span class="card-ico">🎵</span><span>MEMBER</span></span>
+        <span class="pdn-right"><span class="pdn-cnt">${pdnBy.MEMBER.length} PDN</span><span class="pdn-arr">▾</span></span>
+      </button>
+      <div class="pdn-body">
+        <div class="pdn-subbar" style="justify-content:center"><span class="copy-hint">Klik PDN member untuk salin 📋</span></div>
+        <div class="note">${pdnBy.MEMBER.map(p => `<span class="cp">${esc(p.code)}</span>`).join('')}</div>
+      </div>
     </div>`;
+
+  document.querySelectorAll('#pdnCards .pdn-toggle').forEach(btn => btn.addEventListener('click', () => {
+    const card = btn.closest('.card');
+    const open = card.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  }));
 
   const statusPill = raw => {
     const s = (raw || 'Aktif').trim() || 'Aktif';
