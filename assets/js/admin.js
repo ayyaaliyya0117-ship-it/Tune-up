@@ -232,9 +232,9 @@
       state.openAdd = state.openAdd === b.dataset.kind ? null : b.dataset.kind;
       renderDashboard(true);
     }));
-    document.querySelectorAll('[data-pick-div]').forEach(b => b.addEventListener('click', () => {
-      state.divSlug = b.dataset.pickDiv; state.openAdd = null; renderDashboard(false);
-    }));
+    document.getElementById('divPicker')?.addEventListener('change', e => {
+      state.divSlug = e.target.value; state.openAdd = null; renderDashboard(false);
+    });
     document.querySelectorAll('.btnUpFilter').forEach(b => b.addEventListener('click', () => {
       state.upFilter = b.dataset.cat; renderDashboard(true);
     }));

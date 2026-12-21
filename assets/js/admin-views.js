@@ -466,11 +466,14 @@ window.AdminViews = (function () {
           </div>
           ${d ? `<a class="btn btn-sm btn-ghost" href="index.html#div-${esc(d.slug)}">🌐 Lihat Halaman ${esc(d.title)}</a>` : ''}
         </div>
-        <div class="div-pills">
-          ${data.divisions.map(v => {
-            const cnt = data.division_members.filter(m => Number(m.division_id) === Number(v.id)).length;
-            return `<button type="button" class="div-pill ${v.slug === d?.slug ? 'on' : ''}" data-pick-div="${esc(v.slug)}">${esc(v.icon)} ${esc(v.title)}<small>(${cnt})</small></button>`;
-          }).join('')}
+        <div class="div-picker-bar">
+          <label for="divPicker" style="margin:0;white-space:nowrap">Pilih Divisi</label>
+          <select id="divPicker" class="div-select">
+            ${data.divisions.map(v => {
+              const cnt = data.division_members.filter(m => Number(m.division_id) === Number(v.id)).length;
+              return `<option value="${esc(v.slug)}" ${v.slug === d?.slug ? 'selected' : ''}>${esc(v.icon)} ${esc(v.title)} (${cnt} anggota)</option>`;
+            }).join('')}
+          </select>
         </div>
         ${d ? `
         <div class="card">
