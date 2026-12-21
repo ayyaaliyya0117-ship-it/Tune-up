@@ -49,37 +49,59 @@ body::before {
   background-size: 34px 34px;
 }
 
-/* ---------- Navigation ---------- */
+/* ---------- Navigation (Floating Glassmorphism, Terpisah dari Logo) ---------- */
 nav {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 25;
+  max-width: 1120px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 24px;
-  background: linear-gradient(100deg, #6f9fe0, #9a8fe0 60%, #d79bd0);
-  box-shadow: 0 6px 20px #6f9fe055;
+  padding: 12px 20px;
+  background: transparent;
 }
 
-nav .logo { margin-right: auto; display: block; }
-nav .logo img { height: 42px; filter: drop-shadow(0 2px 8px #3d5a9a99); transition: .3s; }
-nav .logo img:hover { transform: scale(1.08) rotate(-2deg); }
+nav .logo {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: linear-gradient(125deg, rgba(111, 159, 224, .52), rgba(154, 143, 224, .48) 55%, rgba(215, 155, 208, .52));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, .78);
+  box-shadow: 0 8px 24px rgba(111, 159, 224, .22);
+}
+
+nav .logo img { height: 36px; display: block; filter: drop-shadow(0 2px 8px #3d5a9a99); transition: .3s; }
+nav .logo img:hover { transform: scale(1.06) rotate(-2deg); }
 
 nav a.l {
-  color: #fff;
+  color: var(--ink);
   text-decoration: none;
-  font-weight: 600;
-  font-size: .82rem;
-  letter-spacing: .1em;
-  padding: 6px 14px;
+  font-weight: 700;
+  font-size: .8rem;
+  letter-spacing: .09em;
+  padding: 8px 16px;
   border-radius: 99px;
-  transition: .3s;
+  background: rgba(255, 255, 255, .52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 8px 22px rgba(125, 155, 215, .18);
+  transition: .25s;
 }
 
 nav a.l:hover,
-nav a.l.on { background: #ffffff45; }
+nav a.l.on {
+  background: linear-gradient(120deg, rgba(162, 210, 255, .7), rgba(205, 180, 219, .68));
+  color: #244170;
+  transform: translateY(-1px);
+}
 
 /* ---------- Header & Main ---------- */
 main {

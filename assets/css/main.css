@@ -144,38 +144,73 @@ h1, h2, h3,
   transform: translateY(-2px) scale(1.03);
 }
 
-/* ---------- Navigation ---------- */
+/* ---------- Navigation (Floating Glassmorphism, Terpisah dari Logo) ---------- */
 nav {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 25;
+  max-width: 1120px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 8px 28px;
-  background: linear-gradient(100deg, #6f9fe0, #9a8fe0 60%, #d79bd0);
-  box-shadow: 0 6px 20px #6f9fe055;
+  padding: 14px 20px;
+  background: transparent;
+  pointer-events: none;
+}
+
+nav a.logo-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: linear-gradient(125deg, rgba(111, 159, 224, .52), rgba(154, 143, 224, .48) 55%, rgba(215, 155, 208, .52));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, .78);
+  box-shadow: 0 8px 24px rgba(111, 159, 224, .22), inset 0 1px 0 rgba(255, 255, 255, .55);
+  text-decoration: none;
+  transition: transform .28s ease, box-shadow .28s ease, background .28s ease;
+}
+
+nav a.logo-link:hover {
+  background: linear-gradient(125deg, rgba(111, 159, 224, .65), rgba(154, 143, 224, .6) 55%, rgba(215, 155, 208, .65));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(111, 159, 224, .3);
 }
 
 .nav-links {
+  pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, .82);
+  box-shadow: 0 10px 30px rgba(125, 155, 215, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 
 .nav-toggle {
+  pointer-events: auto;
   display: none;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 40px;
-  height: 40px;
-  padding: 8px;
-  border: 0;
-  border-radius: 12px;
-  background: #ffffff28;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .54);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(125, 155, 215, .2);
   cursor: pointer;
   transition: .25s;
 }
@@ -184,7 +219,7 @@ nav {
   display: block;
   width: 100%;
   height: 2.5px;
-  background: #fff;
+  background: var(--ink);
   border-radius: 4px;
   transition: .25s;
 }
@@ -193,36 +228,44 @@ nav {
 .nav-toggle.open span:nth-child(2) { opacity: 0; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
-nav a {
-  color: #fff;
+.nav-links a {
+  color: var(--ink);
   text-decoration: none;
-  font-weight: 600;
-  font-size: .82rem;
-  letter-spacing: .1em;
-  padding: 6px 13px;
+  font-weight: 700;
+  font-size: .78rem;
+  letter-spacing: .09em;
+  padding: 7px 13px;
   border-radius: 99px;
-  transition: .3s;
+  transition: .25s ease;
 }
 
-nav a:hover { background: #ffffff40; }
-nav a.logo-link:hover { background: none; }
-
-nav a.nav-admin {
-  background: #ffffff38;
-  border: 1.5px solid #ffffff99;
+.nav-links a:hover {
+  color: #244170;
+  background: linear-gradient(120deg, rgba(162, 210, 255, .65), rgba(205, 180, 219, .62));
+  transform: translateY(-1px);
 }
 
-nav a.nav-admin:hover { background: #ffffff66; }
+.nav-links a.nav-admin {
+  background: linear-gradient(120deg, rgba(111, 159, 224, .9), rgba(164, 142, 224, .9));
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, .75);
+}
+
+.nav-links a.nav-admin:hover {
+  color: #fff;
+  filter: brightness(1.06);
+}
 
 .nav-logo {
-  height: 44px;
+  height: 38px;
   width: auto;
+  display: block;
   filter: drop-shadow(0 2px 8px #3d5a9a99);
   transition: transform .3s;
 }
 
 .nav-logo:hover {
-  transform: scale(1.08) rotate(-2deg);
+  transform: scale(1.06) rotate(-2deg);
 }
 
 /* ---------- Layout & Section Headings ---------- */
@@ -1909,22 +1952,27 @@ footer b { letter-spacing: .3em; }
 }
 
 @media(max-width:768px) {
-  nav { padding: 8px 18px; }
+  nav { padding: 12px 14px; }
+  nav a.logo-link { padding: 5px 13px; }
+  .nav-logo { height: 34px; }
   .nav-toggle { display: flex; }
   .nav-links {
     display: none;
     position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    top: calc(100% - 2px);
+    left: 14px;
+    right: 14px;
     flex-direction: column;
-    gap: 6px;
-    padding: 14px 18px 18px;
-    background: linear-gradient(160deg, #6f9fe0f5, #9a8fe0f5 60%, #d79bd0f5);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 12px 26px #6f9fe055;
+    gap: 5px;
+    padding: 12px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .76);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1.5px solid rgba(255, 255, 255, .92);
+    box-shadow: 0 18px 40px rgba(115, 148, 212, .26);
   }
-  .nav-links.open { display: flex; }
+  .nav-links.open { display: flex; animation: fadeIn .22s ease; }
   .nav-links a { width: 100%; text-align: center; padding: 10px 16px; }
   .swipe-hint { display: block; }
   .leads {
