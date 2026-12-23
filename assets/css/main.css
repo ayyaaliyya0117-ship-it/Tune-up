@@ -34,6 +34,10 @@ body.gate-open {
   overflow: hidden;
 }
 
+html.entered #bgmGate {
+  display: none !important;
+}
+
 h1, h2, h3,
 .hero h1, .base, .utitle, .mem-title, .base-name,
 .lname, .name, #divView .dv-head h1, #divView .lead-info .m-name,

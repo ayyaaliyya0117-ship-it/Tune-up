@@ -4,8 +4,8 @@
   let ctx = null, playing = false, rafTimer = null, master = null, dest = null;
   let step = Number(sessionStorage.getItem('tuneup_bgm_step') || 0);
   let nextTime = 0;
-  let userMuted = sessionStorage.getItem('tuneup_bgm_muted') === '1';
-  const wasPlaying = sessionStorage.getItem('tuneup_bgm_playing') === '1';
+  let userMuted = false;
+  try { userMuted = localStorage.getItem('tuneup_bgm_muted') === '1'; } catch (_) {}
 
   const STEP_SEC = 0.27; // ~111 BPM, ringan & ceria
 
@@ -144,7 +144,7 @@
     if (playing) return;
     playing = true;
     userMuted = false;
-    sessionStorage.setItem('tuneup_bgm_muted', '0');
+    try { localStorage.setItem('tuneup_bgm_muted', '0'); } catch (_) {}
     sessionStorage.setItem('tuneup_bgm_playing', '1');
     nextTime = ctx.currentTime + 0.05;
     scheduler();
@@ -154,7 +154,7 @@
   function stopBgm() {
     playing = false;
     userMuted = true;
-    sessionStorage.setItem('tuneup_bgm_muted', '1');
+    try { localStorage.setItem('tuneup_bgm_muted', '1'); } catch (_) {}
     sessionStorage.setItem('tuneup_bgm_playing', '0');
     if (rafTimer) { clearTimeout(rafTimer); rafTimer = null; }
     updateBtn();
@@ -180,6 +180,7 @@
     if (!go || go.dataset.bound) return;
     go.dataset.bound = '1';
     go.addEventListener('click', () => {
+      try { localStorage.setItem('tuneup_entered', '1'); } catch (_) {}
       startBgm();
       document.body.classList.remove('gate-open');
       gate.classList.add('hide');
@@ -207,8 +208,30 @@
 
   function init() {
     mountBtn();
-    // Setiap kali link dibuka, selalu tampilkan layar "Lihat Website Tune Up" terlebih dahulu
-    showWelcomeGate();
+    let hasEntered = false;
+    try { hasEntered = localStorage.getItem('tuneup_entered') === '1'; } catch (_) {}
+
+    if (!hasEntered) {
+      // Pengunjung baru (atau setelah hapus data/sampah browser): tampilkan layar "Lihat Website Tune Up"
+      showWelcomeGate();
+    } else {
+      // Sudah pernah masuk: langsung tampilkan website tanpa kembali ke layar pembuka saat reload / buka ulang
+      document.body.classList.remove('gate-open');
+      document.getElementById('bgmGate')?.remove();
+      if (!userMuted) {
+        const resumeOnGesture = () => {
+          if (!playing && !userMuted) startBgm();
+          ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => window.removeEventListener(ev, resumeOnGesture, true));
+        };
+        try {
+          ensureCtx();
+          if (ctx && ctx.state === 'running') startBgm();
+          else ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, resumeOnGesture, true));
+        } catch (_) {
+          ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, resumeOnGesture, true));
+        }
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
