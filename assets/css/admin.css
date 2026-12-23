@@ -556,7 +556,8 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 }
 
 /* ---------- Division Picker Dropdown & Filter Pills ---------- */
-.div-picker-bar {
+.div-picker-bar,
+.reg-display-bar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -566,6 +567,13 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
   padding: 10px 14px;
   margin-bottom: 16px;
   box-shadow: 0 8px 22px rgba(145, 175, 220, .18);
+}
+
+.reg-display-bar {
+  background: #f5f9ff;
+  border: 1.5px solid #e1ecfc;
+  box-shadow: none;
+  margin-bottom: 14px;
 }
 
 .div-select {
@@ -713,7 +721,8 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
   .card { padding: 16px 14px; border-radius: 18px; }
   .grid2, .grid3, .grid-pdn, .grid-user, .grid-regdiv { grid-template-columns: 1fr; }
   .search-input { max-width: 100%; }
-  .div-picker-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+  .div-picker-bar,
+  .reg-display-bar { flex-direction: column; align-items: stretch; gap: 6px; }
   .div-select { max-width: 100%; }
   .login-box { margin: 28px 14px; padding: 24px 18px; border-radius: 22px; }
   #adminToast { left: 14px; right: 14px; bottom: 14px; text-align: center; }

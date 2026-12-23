@@ -1283,6 +1283,23 @@ h2::after {
   align-items: start;
 }
 
+.reg-grid.single-card {
+  grid-template-columns: 1fr;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.reg-empty {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f5f9ff;
+  border: 1.5px dashed #d4e3fa;
+  font-size: .86rem;
+  font-weight: 600;
+  color: #6c7d9c;
+  text-align: center;
+}
+
 .reg-card {
   background: #ffffffcc;
   border-radius: 26px;

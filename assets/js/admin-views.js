@@ -587,6 +587,15 @@ window.AdminViews = (function () {
               <button type="button" class="btn-sm" id="saveAllRegDiv">💾 Simpan Semua Link</button>
             </div>
           </div>
+          <div class="reg-display-bar">
+            <label for="adminRegDisplay" style="margin:0;white-space:nowrap">👁️ Tampilan di Website</label>
+            <select id="adminRegDisplay" class="div-select" style="max-width:420px">
+              <option value="all" ${(st.admin_reg_display || 'all') === 'all' ? 'selected' : ''}>Tampilkan Semua Divisi (Buka &amp; Tutup)</option>
+              <option value="open_only" ${st.admin_reg_display === 'open_only' ? 'selected' : ''}>Hanya Tampilkan Divisi yang Buka (Sembunyikan yang Tutup)</option>
+              <option value="hide_if_closed" ${st.admin_reg_display === 'hide_if_closed' ? 'selected' : ''}>Sembunyikan Bagian Ini Otomatis Jika Semua Tutup</option>
+              <option value="hidden" ${st.admin_reg_display === 'hidden' ? 'selected' : ''}>Sembunyikan Seluruh Bagian Admin Divisi</option>
+            </select>
+          </div>
           <div id="regDivList">
             ${data.divisions.map(d => `<div class="item-row reg-div-item grid-regdiv" data-id="${d.id}" style="padding:10px 14px">
               <div style="font-weight:800;font-size:.88rem">${esc(d.icon)} ${esc(d.title)} <small style="color:var(--muted)">(${esc(d.code)})</small></div>

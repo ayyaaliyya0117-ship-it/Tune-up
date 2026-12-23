@@ -257,28 +257,39 @@
   }));
 
   // Pendaftaran (Admin Divisi + Member Multi-Base langsung di halaman utama)
-  const anyAdminOpen = data.divisions.some(d => d.reg_open && d.reg_url);
+  const openDivs = data.divisions.filter(d => Boolean(d.reg_open && d.reg_url));
+  const anyAdminOpen = openDivs.length > 0;
+  const regDisplay = st.admin_reg_display || 'all';
+  const hideAdminCard = regDisplay === 'hidden' || (regDisplay === 'hide_if_closed' && !anyAdminOpen);
+  const visibleDivs = (regDisplay === 'open_only' || regDisplay === 'hide_if_closed') ? openDivs : data.divisions;
   const bases = data.bases || [];
   const anyBaseOpen = bases.some(b => b.reg_open && b.reg_url);
-  document.getElementById('regGrid').innerHTML = `
+  const regGridEl = document.getElementById('regGrid');
+  regGridEl.classList.toggle('single-card', hideAdminCard);
+
+  const adminCardHtml = hideAdminCard ? '' : `
     <div class="reg-card reg-admin">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <h3 style="margin:0">🎷 PENDAFTARAN ADMIN DIVISI</h3>
         <span class="mem-badge ${anyAdminOpen ? '' : 'closed'}" style="margin:0">${anyAdminOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
       <p class="reg-sub">${nl2br(st.admin_reg_desc || 'Pilih divisi yang sesuai dengan minat dan bakatmu.')}</p>
-      <button type="button" class="reg-drop-btn" id="regDivToggle" aria-expanded="false">
-        <span>🎷 Lihat Daftar Divisi (${data.divisions.length})</span>
-        <span class="reg-arr">▾</span>
-      </button>
-      <div class="reg-list">${data.divisions.map(d => {
-        const open = Boolean(d.reg_open && d.reg_url);
-        return `<div class="reg-row">
-          <div class="reg-div-info"><span>${esc(d.icon)}</span><div>${esc(d.title)}<small>PDN: ${esc(d.code)}</small></div></div>
-          ${open ? `<a class="reg-btn" href="${esc(d.reg_url)}" target="_blank" rel="noopener">Daftar →</a>` : `<span class="reg-closed">Tutup</span>`}
-        </div>`;
-      }).join('')}</div>
-    </div>
+      ${visibleDivs.length ? `
+        <button type="button" class="reg-drop-btn" id="regDivToggle" aria-expanded="false">
+          <span>🎷 Lihat Daftar Divisi (${visibleDivs.length})</span>
+          <span class="reg-arr">▾</span>
+        </button>
+        <div class="reg-list">${visibleDivs.map(d => {
+          const open = Boolean(d.reg_open && d.reg_url);
+          return `<div class="reg-row">
+            <div class="reg-div-info"><span>${esc(d.icon)}</span><div>${esc(d.title)}<small>PDN: ${esc(d.code)}</small></div></div>
+            ${open ? `<a class="reg-btn" href="${esc(d.reg_url)}" target="_blank" rel="noopener">Daftar →</a>` : `<span class="reg-closed">Tutup</span>`}
+          </div>`;
+        }).join('')}</div>
+      ` : `<div class="reg-empty">Saat ini belum ada divisi yang membuka pendaftaran.</div>`}
+    </div>`;
+
+  regGridEl.innerHTML = `${adminCardHtml}
     <div class="reg-card reg-member" style="text-align:left;justify-content:flex-start">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <h3 style="margin:0">🎵 PENDAFTARAN MEMBER</h3>
@@ -309,8 +320,8 @@
     const open = card.classList.toggle('open');
     regDivToggle.setAttribute('aria-expanded', String(open));
     regDivToggle.firstElementChild.textContent = open
-      ? `🎷 Tutup Daftar Divisi (${data.divisions.length})`
-      : `🎷 Lihat Daftar Divisi (${data.divisions.length})`;
+      ? `🎷 Tutup Daftar Divisi (${visibleDivs.length})`
+      : `🎷 Lihat Daftar Divisi (${visibleDivs.length})`;
   });
 
   // Copy PDN 1 klik
