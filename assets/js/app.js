@@ -262,10 +262,17 @@
   const regDisplay = st.admin_reg_display || 'all';
   const hideAdminCard = regDisplay === 'hidden' || (regDisplay === 'hide_if_closed' && !anyAdminOpen);
   const visibleDivs = (regDisplay === 'open_only' || regDisplay === 'hide_if_closed') ? openDivs : data.divisions;
+
   const bases = data.bases || [];
-  const anyBaseOpen = bases.some(b => b.reg_open && b.reg_url);
+  const openBases = bases.filter(b => Boolean(b.reg_open && b.reg_url));
+  const anyBaseOpen = openBases.length > 0;
+  const memDisplay = st.member_reg_display || 'all';
+  const hideMemberCard = memDisplay === 'hidden' || (memDisplay === 'hide_if_closed' && !anyBaseOpen);
+  const visibleBases = (memDisplay === 'open_only' || memDisplay === 'hide_if_closed') ? openBases : bases;
+
+  const bothHidden = hideAdminCard && hideMemberCard;
   const regGridEl = document.getElementById('regGrid');
-  regGridEl.classList.toggle('single-card', hideAdminCard);
+  regGridEl.classList.toggle('single-card', bothHidden || (hideAdminCard !== hideMemberCard));
 
   const adminCardHtml = hideAdminCard ? '' : `
     <div class="reg-card reg-admin">
@@ -289,30 +296,45 @@
       ` : `<div class="reg-empty">Saat ini belum ada divisi yang membuka pendaftaran.</div>`}
     </div>`;
 
-  regGridEl.innerHTML = `${adminCardHtml}
+  const memberCardHtml = hideMemberCard ? '' : `
     <div class="reg-card reg-member" style="text-align:left;justify-content:flex-start">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <h3 style="margin:0">🎵 PENDAFTARAN MEMBER</h3>
         <span class="mem-badge ${anyBaseOpen ? '' : 'closed'}" style="margin:0">${anyBaseOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
       <p class="reg-sub">${nl2br(st.member_reg_desc || 'Pilih base TUNE UP yang sedang open recruitment!')}</p>
-      <div class="base-list">${bases.map(b => {
-        const open = Boolean(b.reg_open && b.reg_url);
-        return `<div class="base-card">
-          <div class="base-top">
-            <div class="base-pill">
-              <span class="base-num">${esc(b.base_label || 'Base')}</span>
-              <span class="base-name">${esc(b.name)}</span>
+      ${visibleBases.length ? `
+        <div class="base-list">${visibleBases.map(b => {
+          const open = Boolean(b.reg_open && b.reg_url);
+          return `<div class="base-card">
+            <div class="base-top">
+              <div class="base-pill">
+                <span class="base-num">${esc(b.base_label || 'Base')}</span>
+                <span class="base-name">${esc(b.name)}</span>
+              </div>
+              <span class="mem-badge ${open ? '' : 'closed'}" style="margin:0">${open ? '● OPEN' : '● TUTUP'}</span>
             </div>
-            <span class="mem-badge ${open ? '' : 'closed'}" style="margin:0">${open ? '● OPEN' : '● TUTUP'}</span>
-          </div>
-          <p class="base-desc">${nl2br(b.description || '')}</p>
-          ${open
-            ? `<a class="mem-btn" style="padding:10px 22px;font-size:.85rem" href="${esc(b.reg_url)}" target="_blank" rel="noopener">Daftar Member ${esc(b.name)} →</a>`
-            : `<span class="reg-closed" style="display:inline-block">Pendaftaran ${esc(b.name)} Tutup</span>`}
-        </div>`;
-      }).join('')}</div>
+            <p class="base-desc">${nl2br(b.description || '')}</p>
+            ${open
+              ? `<a class="mem-btn" style="padding:10px 22px;font-size:.85rem" href="${esc(b.reg_url)}" target="_blank" rel="noopener">Daftar Member ${esc(b.name)} →</a>`
+              : `<span class="reg-closed" style="display:inline-block">Pendaftaran ${esc(b.name)} Tutup</span>`}
+          </div>`;
+        }).join('')}</div>
+      ` : `<div class="reg-empty">Saat ini belum ada base yang membuka pendaftaran.</div>`}
     </div>`;
+
+  const closedBannerHtml = `
+    <div class="reg-closed-banner">
+      <span class="rc-spark s1">✦</span>
+      <span class="rc-spark s2">♪</span>
+      <span class="rc-spark s3">♫</span>
+      <div class="rc-ico">🎵</div>
+      <div class="rc-pill"><span class="rc-dot"></span> TIDAK MEMBUKA PENDAFTARAN</div>
+      <h3 class="rc-title">Pendaftaran Sedang Ditutup</h3>
+      <p class="rc-desc">Saat ini <b>${esc(st.site_title || 'TUNE UP')}</b> sedang tidak membuka pendaftaran Admin Divisi maupun Member. Pantau terus kabar <em>open recruitment</em> selanjutnya di channel kami ya! ✨</p>
+    </div>`;
+
+  regGridEl.innerHTML = bothHidden ? closedBannerHtml : `${adminCardHtml}${memberCardHtml}`;
 
   const regDivToggle = document.getElementById('regDivToggle');
   regDivToggle?.addEventListener('click', () => {

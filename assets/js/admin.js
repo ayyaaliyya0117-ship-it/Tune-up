@@ -383,7 +383,11 @@
     // Pendaftaran Divisi & Base
     document.getElementById('adminRegDisplay')?.addEventListener('change', e => {
       const val = e.target.value;
-      runAction(() => upsertSettings({ admin_reg_display: val }), 'Pengaturan tampilan pendaftaran disimpan!');
+      runAction(() => upsertSettings({ admin_reg_display: val }), 'Tampilan pendaftaran Admin Divisi disimpan!');
+    });
+    document.getElementById('memberRegDisplay')?.addEventListener('change', e => {
+      const val = e.target.value;
+      runAction(() => upsertSettings({ member_reg_display: val }), 'Tampilan pendaftaran Member disimpan!');
     });
     document.querySelectorAll('.btnBulkReg').forEach(b => b.addEventListener('click', () => {
       const m = b.dataset.mode;

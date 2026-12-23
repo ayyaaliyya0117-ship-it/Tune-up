@@ -1300,6 +1300,114 @@ h2::after {
   text-align: center;
 }
 
+.reg-closed-banner {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 40px 28px;
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .82), rgba(235, 245, 255, .78) 50%, rgba(255, 238, 247, .82));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 18px 46px rgba(140, 168, 220, .28), inset 0 2px 0 #fff;
+  animation: rcFadeRise .7s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.rc-ico {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--blue), var(--lav), var(--pink));
+  border: 4px solid #fff;
+  box-shadow: 0 10px 26px rgba(154, 143, 224, .35);
+  animation: rcBob 3.2s ease-in-out infinite;
+}
+
+.rc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  background: rgba(255, 255, 255, .88);
+  color: #6b7896;
+  border: 1.5px solid #dfe8f8;
+  margin-bottom: 12px;
+}
+
+.rc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f08fb5;
+  box-shadow: 0 0 0 0 rgba(240, 143, 181, .7);
+  animation: rcPulse 2s ease-out infinite;
+}
+
+.rc-title {
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: .04em;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #5a8fd8, #a57ede, #eb78a8, #5a8fd8);
+  background-size: 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+
+.rc-desc {
+  max-width: 480px;
+  margin: 0 auto;
+  font-size: .92rem;
+  line-height: 1.7;
+  color: var(--ink);
+  opacity: .88;
+}
+
+.rc-spark {
+  position: absolute;
+  pointer-events: none;
+  font-weight: 700;
+  opacity: .55;
+  animation: rcSparkFloat 4s ease-in-out infinite;
+}
+
+.rc-spark.s1 { top: 18px; left: 26px; font-size: 1.35rem; color: #a58de0; }
+.rc-spark.s2 { top: 24px; right: 28px; font-size: 1.6rem; color: #f08fb5; animation-delay: -1.4s; }
+.rc-spark.s3 { bottom: 18px; right: 34px; font-size: 1.4rem; color: #6cb4f0; animation-delay: -2.6s; }
+
+@keyframes rcFadeRise {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rcBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+@keyframes rcPulse {
+  0% { box-shadow: 0 0 0 0 rgba(240, 143, 181, .65); }
+  70% { box-shadow: 0 0 0 10px rgba(240, 143, 181, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 143, 181, 0); }
+}
+
+@keyframes rcSparkFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: .45; }
+  50% { transform: translateY(-10px) rotate(12deg) scale(1.2); opacity: .85; }
+}
+
 .reg-card {
   background: #ffffffcc;
   border-radius: 26px;

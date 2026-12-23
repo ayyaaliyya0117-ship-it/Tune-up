@@ -618,6 +618,15 @@ window.AdminViews = (function () {
               <button type="button" class="btn-sm btn-mint toggleAdd" data-kind="base">${openAdd === 'base' ? '✕ Tutup Form' : '➕ Tambah Base'}</button>
             </div>
           </div>
+          <div class="reg-display-bar">
+            <label for="memberRegDisplay" style="margin:0;white-space:nowrap">👁️ Tampilan di Website</label>
+            <select id="memberRegDisplay" class="div-select" style="max-width:420px">
+              <option value="all" ${(st.member_reg_display || 'all') === 'all' ? 'selected' : ''}>Tampilkan Semua Base (Buka &amp; Tutup)</option>
+              <option value="open_only" ${st.member_reg_display === 'open_only' ? 'selected' : ''}>Hanya Tampilkan Base yang Buka (Sembunyikan yang Tutup)</option>
+              <option value="hide_if_closed" ${st.member_reg_display === 'hide_if_closed' ? 'selected' : ''}>Sembunyikan Bagian Ini Otomatis Jika Semua Tutup</option>
+              <option value="hidden" ${st.member_reg_display === 'hidden' ? 'selected' : ''}>Sembunyikan Seluruh Bagian Member</option>
+            </select>
+          </div>
           ${openAdd === 'base' ? `
           <form id="fAddBase" class="add-box">
             <h3 style="margin-top:0">➕ Tambah Base Baru</h3>
