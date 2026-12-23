@@ -307,7 +307,7 @@
   const adminCardHtml = hideAdminCard ? '' : `
     <div class="reg-card reg-admin">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
-        <h3 style="margin:0">🎷 PENDAFTARAN ADMIN DIVISI</h3>
+        <h3 style="margin:0"><span class="ico-raw">🎷</span> PENDAFTARAN ADMIN DIVISI</h3>
         <span class="mem-badge ${anyAdminOpen ? '' : 'closed'}" style="margin:0">${anyAdminOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
       <p class="reg-sub">${nl2br(st.admin_reg_desc || 'Pilih divisi yang sesuai dengan minat dan bakatmu.')}</p>
@@ -329,7 +329,7 @@
   const memberCardHtml = hideMemberCard ? '' : `
     <div class="reg-card reg-member" style="text-align:left;justify-content:flex-start">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
-        <h3 style="margin:0">🎵 PENDAFTARAN MEMBER</h3>
+        <h3 style="margin:0"><span class="ico-raw">🎵</span> PENDAFTARAN MEMBER</h3>
         <span class="mem-badge ${anyBaseOpen ? '' : 'closed'}" style="margin:0">${anyBaseOpen ? '● OPEN' : '● TUTUP'}</span>
       </div>
       <p class="reg-sub">${nl2br(st.member_reg_desc || 'Pilih base TUNE UP yang sedang open recruitment!')}</p>

@@ -297,30 +297,63 @@ h2 {
   font-weight: 700;
   letter-spacing: .12em;
   margin-bottom: 8px;
-  background: linear-gradient(95deg, #5a8fd8, #9b7ede 52%, #e078a8);
+  background-image: linear-gradient(95deg, #5a8fd8, #9b7ede, #e078a8, #5a8fd8);
+  background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 3px 8px #9bb5de44);
+  animation: titleFlow 4.8s linear infinite;
+  transition: transform .3s ease, filter .3s ease;
+}
+
+.reveal.show h2,
+h2.reveal.show {
+  animation: titleFlow 4.8s linear infinite, titleFloat 3.4s ease-in-out infinite;
+}
+
+h2:hover {
+  filter: drop-shadow(0 6px 14px #8baae066);
 }
 
 h2::after {
   content: "";
   display: block;
-  width: 70px;
+  width: 74px;
   height: 5px;
   border-radius: 9px;
   margin: 10px auto 0;
-  background: linear-gradient(90deg, var(--pink), var(--lav), var(--blue), var(--mint), var(--yellow));
+  background: linear-gradient(90deg, var(--pink), var(--lav), var(--blue), var(--mint), var(--yellow), var(--pink));
+  background-size: 240% auto;
+  animation: titleFlow 4s linear infinite, barBreath 3.2s ease-in-out infinite;
 }
 
-#filosofi h2 { background: linear-gradient(95deg, #4b9de8, #5ec9a8); -webkit-background-clip: text; background-clip: text; }
-#story h2 { background: linear-gradient(95deg, #ec73a4, #f29d76); -webkit-background-clip: text; background-clip: text; }
-#pdn h2 { background: linear-gradient(95deg, #9575df, #5caef0); -webkit-background-clip: text; background-clip: text; }
-#fown h2 { background: linear-gradient(95deg, #e0a534, #eb7da8); -webkit-background-clip: text; background-clip: text; }
-#lead h2 { background: linear-gradient(95deg, #44b587, #5aa4ec); -webkit-background-clip: text; background-clip: text; }
-#update h2 { background: linear-gradient(95deg, #e56fa2, #8d74dc); -webkit-background-clip: text; background-clip: text; }
-#daftar h2 { background: linear-gradient(95deg, #57a4ec, #9d7ee0 38%, #ee7ea9 72%, #56c49a); -webkit-background-clip: text; background-clip: text; }
+#filosofi h2 { background-image: linear-gradient(95deg, #4b9de8, #5ec9a8, #6cb4f0, #4b9de8); }
+#story h2 { background-image: linear-gradient(95deg, #ec73a4, #f29d76, #c686e8, #ec73a4); }
+#pdn h2 { background-image: linear-gradient(95deg, #9575df, #5caef0, #e582b4, #9575df); }
+#fown h2 { background-image: linear-gradient(95deg, #e0a534, #eb7da8, #9d80e0, #e0a534); }
+#lead h2 { background-image: linear-gradient(95deg, #44b587, #5aa4ec, #a88be2, #44b587); }
+#update h2 { background-image: linear-gradient(95deg, #e56fa2, #8d74dc, #5aa4ec, #e56fa2); }
+#daftar h2 { background-image: linear-gradient(95deg, #57a4ec, #9d7ee0, #ee7ea9, #56c49a, #57a4ec); }
+
+@keyframes titleFlow {
+  to { background-position: 240% center; }
+}
+
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.025); }
+}
+
+@keyframes barBreath {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.22); }
+}
+
+@keyframes subTitlePop {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
 
 .sub {
   text-align: center;
@@ -583,7 +616,16 @@ h2::after {
   font-weight: 700;
   letter-spacing: .1em;
   margin-bottom: 4px;
-  color: var(--deep);
+  background: linear-gradient(90deg, #5a8fd8, #9b7ede, #e078a8, #5a8fd8);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleFlow 6s linear infinite;
+}
+
+.step.show h3 {
+  animation: subTitlePop .7s cubic-bezier(.22, 1, .36, 1) both, titleFlow 6s linear infinite;
 }
 
 #story .step.reveal,
@@ -1438,12 +1480,25 @@ h2::after {
   background: linear-gradient(160deg, #ffffffd8, #fff0f6cc);
 }
 
+.ico-raw {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: initial !important;
+  -webkit-text-fill-color: initial !important;
+}
+
 .reg-card h3 {
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: .1em;
   margin-bottom: 6px;
-  color: var(--deep);
+  background: linear-gradient(90deg, #5a8fd8, #9b7ede, #e078a8, #5a8fd8);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleFlow 5.5s linear infinite;
 }
 
 .reg-sub {
@@ -1888,9 +1943,12 @@ footer b { letter-spacing: .3em; }
   font-size: clamp(1.8rem, 5vw, 2.8rem);
   letter-spacing: .12em;
   margin: 8px 0;
-  background: linear-gradient(90deg, #6cb4f0, #f08fb5, #a58de0, #6cc9a0);
+  background: linear-gradient(90deg, #6cb4f0, #f08fb5, #a58de0, #6cc9a0, #6cb4f0);
+  background-size: 240% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
+  animation: titleFlow 4.8s linear infinite, titleFloat 3.4s ease-in-out infinite;
 }
 
 #divView .dv-head h1 .dv-ico {
@@ -1971,9 +2029,12 @@ footer b { letter-spacing: .3em; }
   font-size: 1.65rem;
   font-weight: 900;
   margin-bottom: 4px;
-  background: linear-gradient(90deg, #4a5a7a, #6d8fc7, #b86fa5);
+  background: linear-gradient(90deg, #4a5a7a, #6d8fc7, #b86fa5, #4a5a7a);
+  background-size: 220% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
+  animation: titleFlow 5.5s linear infinite;
 }
 
 #divView .lead-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }

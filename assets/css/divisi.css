@@ -127,9 +127,21 @@ header h1 {
   font-size: clamp(1.8rem, 5vw, 2.8rem);
   letter-spacing: .12em;
   margin: 8px 0;
-  background: linear-gradient(90deg, #6cb4f0, #f08fb5, #a58de0, #6cc9a0);
+  background: linear-gradient(90deg, #6cb4f0, #f08fb5, #a58de0, #6cc9a0, #6cb4f0);
+  background-size: 240% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
+  animation: titleFlow 4.8s linear infinite, titleFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes titleFlow {
+  to { background-position: 240% center; }
+}
+
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.025); }
 }
 
 header h1 .dv-ico {
@@ -336,9 +348,12 @@ header p {
   font-weight: 900;
   letter-spacing: .03em;
   margin-bottom: 4px;
-  background: linear-gradient(90deg, #4a5a7a, #6d8fc7, #b86fa5);
+  background: linear-gradient(90deg, #4a5a7a, #6d8fc7, #b86fa5, #4a5a7a);
+  background-size: 220% auto;
   -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
+  animation: titleFlow 5.5s linear infinite;
 }
 
 .lead-info .m-role { font-size: .82rem; margin-bottom: 6px; }
