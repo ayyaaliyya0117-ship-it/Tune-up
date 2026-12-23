@@ -1160,6 +1160,14 @@ h2::after {
   align-items: start;
 }
 
+.updates-grid.single-card {
+  display: block !important;
+  overflow: visible !important;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 !important;
+}
+
 .ucard {
   background: #ffffffc8;
   border-radius: 24px;

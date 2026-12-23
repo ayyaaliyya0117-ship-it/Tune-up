@@ -22,6 +22,7 @@ window.TUNEUP_DEFAULT = {
     admin_reg_desc: 'Pilih divisi yang sesuai dengan minat dan bakatmu untuk ikut membangun TUNE UP.',
     admin_reg_display: 'all',
     member_reg_display: 'all',
+    updates_display: 'show',
   },
   stories: [
     { id: 1, title: '2026 — AWAL MULA', content: 'Tune Up berawal dari sebuah studio musik kecil di sudut kota pada tahun 2026. Tempat yang awalnya hanya menjadi ruang pelarian bagi beberapa anak muda dengan kegemaran yang sama terhadap musik. Tidak ada rencana besar ataupun ambisi untuk menjadi terkenal. Mereka hanya ingin bermain musik, menciptakan lagu dan menikmati waktu bersama.', color_var: '--blue', sort_order: 1 },

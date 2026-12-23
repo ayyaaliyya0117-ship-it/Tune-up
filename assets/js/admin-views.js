@@ -304,6 +304,7 @@ window.AdminViews = (function () {
 
     // 5. UPDATE BULANAN
     updates({ data, upFilter, openAdd }) {
+      const st = data.settings;
       const cats = ['Event', 'Konten', 'Trend', 'Info'];
       const filtered = upFilter === 'Semua' ? data.updates : data.updates.filter(u => u.category === upFilter);
       return `
@@ -315,6 +316,14 @@ window.AdminViews = (function () {
           <button type="button" class="btn-sm btn-mint toggleAdd" data-kind="update">${openAdd === 'update' ? '✕ Tutup Form' : '➕ Tambah Update'}</button>
         </div>
         <div class="card">
+          <div class="reg-display-bar">
+            <label for="updatesDisplay" style="margin:0;white-space:nowrap">👁️ Tampilan di Website</label>
+            <select id="updatesDisplay" class="div-select" style="max-width:440px">
+              <option value="show" ${(st.updates_display || 'show') === 'show' ? 'selected' : ''}>Tampilkan Update Bulanan di Website</option>
+              <option value="hide" ${st.updates_display === 'hide' ? 'selected' : ''}>Sembunyikan Update (Tampilkan Info Belum Ada Update)</option>
+              <option value="hide_section" ${st.updates_display === 'hide_section' ? 'selected' : ''}>Sembunyikan Seluruh Bagian Update Bulanan</option>
+            </select>
+          </div>
           <div class="div-pills" style="margin-bottom:14px">
             ${['Semua', ...cats].map(c => `<button type="button" class="div-pill btnUpFilter ${upFilter === c ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('')}
           </div>

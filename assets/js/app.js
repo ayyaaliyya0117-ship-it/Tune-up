@@ -234,27 +234,57 @@
   window.addEventListener('hashchange', handleHash);
   handleHash();
 
-  // Update Bulanan (tampil judul dulu, isi dibuka lewat dropdown)
-  document.getElementById('updatesGrid').innerHTML = data.updates.map(u => {
-    const ck = 'c-' + String(u.category || 'event').toLowerCase().replace(/[^a-z]/g, '');
-    const cov = u.photo_path ? `<img class="ucover" src="${esc(u.photo_path)}" alt="${esc(u.title)}" onerror="this.remove()">` : '';
-    const lnk = u.link_url ? `<a class="ulink" href="${esc(u.link_url)}" target="_blank" rel="noopener">Selengkapnya →</a>` : '';
-    return `<article class="ucard">${cov}
-      <div class="ubody">
-        <div class="umeta"><span class="ucat ${ck}">${esc(u.category)}</span><span class="umonth">${esc(u.month_label)}</span></div>
-        <div class="utitle">${esc(u.title)}</div>
-        <button type="button" class="utoggle" aria-expanded="false"><span>Baca selengkapnya</span><span class="arr">▾</span></button>
-        <div class="udrop">
-          <div class="udesc">${nl2br(u.content)}</div>${lnk}
-        </div>
-      </div></article>`;
-  }).join('');
-  document.querySelectorAll('.utoggle').forEach(btn => btn.addEventListener('click', () => {
-    const card = btn.closest('.ucard');
-    const open = card.classList.toggle('open');
-    btn.setAttribute('aria-expanded', String(open));
-    btn.firstElementChild.textContent = open ? 'Tutup' : 'Baca selengkapnya';
-  }));
+  // Update Bulanan (tampil judul dulu, isi dibuka lewat dropdown; bisa disembunyikan dari admin)
+  const upDisplay = st.updates_display || 'show';
+  const upSection = document.getElementById('update');
+  const upNavLink = document.querySelector('#navLinks a[href="#update"]');
+  const upGrid = document.getElementById('updatesGrid');
+  const upSwipeHint = upSection?.querySelector('.swipe-hint');
+
+  if (upDisplay === 'hide_section') {
+    if (upSection) upSection.style.display = 'none';
+    if (upNavLink) upNavLink.style.display = 'none';
+  } else {
+    if (upSection) upSection.style.display = '';
+    if (upNavLink) upNavLink.style.display = '';
+    const showList = upDisplay === 'show' && data.updates.length > 0;
+    upGrid.classList.toggle('single-card', !showList);
+    if (upSwipeHint) upSwipeHint.style.display = showList ? '' : 'none';
+
+    if (!showList) {
+      upGrid.innerHTML = `
+        <div class="reg-closed-banner">
+          <span class="rc-spark s1">✦</span>
+          <span class="rc-spark s2">♪</span>
+          <span class="rc-spark s3">♫</span>
+          <div class="rc-ico">📢</div>
+          <div class="rc-pill"><span class="rc-dot"></span> BELUM ADA UPDATE TERBARU</div>
+          <h3 class="rc-title">Belum Ada Update Bulanan</h3>
+          <p class="rc-desc">Saat ini belum ada event, konten, atau kabar bulanan terbaru dari <b>${esc(st.site_title || 'TUNE UP')}</b>. Pantau terus untuk update seru berikutnya ya! ✨</p>
+        </div>`;
+    } else {
+      upGrid.innerHTML = data.updates.map(u => {
+        const ck = 'c-' + String(u.category || 'event').toLowerCase().replace(/[^a-z]/g, '');
+        const cov = u.photo_path ? `<img class="ucover" src="${esc(u.photo_path)}" alt="${esc(u.title)}" onerror="this.remove()">` : '';
+        const lnk = u.link_url ? `<a class="ulink" href="${esc(u.link_url)}" target="_blank" rel="noopener">Selengkapnya →</a>` : '';
+        return `<article class="ucard">${cov}
+          <div class="ubody">
+            <div class="umeta"><span class="ucat ${ck}">${esc(u.category)}</span><span class="umonth">${esc(u.month_label)}</span></div>
+            <div class="utitle">${esc(u.title)}</div>
+            <button type="button" class="utoggle" aria-expanded="false"><span>Baca selengkapnya</span><span class="arr">▾</span></button>
+            <div class="udrop">
+              <div class="udesc">${nl2br(u.content)}</div>${lnk}
+            </div>
+          </div></article>`;
+      }).join('');
+      document.querySelectorAll('.utoggle').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ucard');
+        const open = card.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.firstElementChild.textContent = open ? 'Tutup' : 'Baca selengkapnya';
+      }));
+    }
+  }
 
   // Pendaftaran (Admin Divisi + Member Multi-Base langsung di halaman utama)
   const openDivs = data.divisions.filter(d => Boolean(d.reg_open && d.reg_url));

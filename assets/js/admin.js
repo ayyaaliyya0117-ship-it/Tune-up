@@ -389,6 +389,10 @@
       const val = e.target.value;
       runAction(() => upsertSettings({ member_reg_display: val }), 'Tampilan pendaftaran Member disimpan!');
     });
+    document.getElementById('updatesDisplay')?.addEventListener('change', e => {
+      const val = e.target.value;
+      runAction(() => upsertSettings({ updates_display: val }), 'Tampilan Update Bulanan disimpan!');
+    });
     document.querySelectorAll('.btnBulkReg').forEach(b => b.addEventListener('click', () => {
       const m = b.dataset.mode;
       runAction(async () => {
